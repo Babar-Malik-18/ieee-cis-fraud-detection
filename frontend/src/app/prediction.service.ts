@@ -103,7 +103,7 @@ export class PredictionService {
         }
 
         // When backend is unreachable (e.g., static hosting on GitHub Pages or Flask not started yet)
-        if (isDemoFallbackAllowed && (error.status === 0 || error.status === 404 || error.status === 504)) {
+        if (isDemoFallbackAllowed && (error.status === 0 || error.status === 404 || error.status === 502 || error.status === 503 || error.status === 504)) {
           console.warn('Flask backend unreachable. Falling back to client-side demonstration mode.');
           return of(this.computeClientDemoPrediction(payload));
         }
