@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace FraudApi\Repository;
 
+use FraudApi\Http\IpAddress;
 use PDO;
 
 /**
@@ -13,6 +14,11 @@ use PDO;
  * checked, so parallel requests cannot slip past the limit. Limits are keyed on
  * (email, client IP) and on client IP alone - an attacker on another IP cannot lock
  * a legitimate user out of their account. Successful sign-in clears the pair's rows.
+ * IPv6 clients are keyed by their /64 prefix.
+ *
+ * Residual risk (documented): a distributed attack spread over many IPs is bounded only
+ * by the per-IP limit; an account-wide hard lock is deliberately not used because it
+ * would let anyone lock out any user.
  */
 final class LoginThrottle
 {
@@ -29,6 +35,7 @@ final class LoginThrottle
      */
     public function reserveAttempt(string $email, string $ip): int
     {
+        $ip = IpAddress::throttleKey($ip);
         $since = time() - self::WINDOW_SECONDS;
         $this->pdo->exec('BEGIN IMMEDIATE');
         try {
@@ -61,6 +68,7 @@ final class LoginThrottle
 
     public function clear(string $email, string $ip): void
     {
+        $ip = IpAddress::throttleKey($ip);
         $this->pdo->prepare('DELETE FROM login_attempts WHERE email = ? AND ip = ?')->execute([$email, $ip]);
     }
 

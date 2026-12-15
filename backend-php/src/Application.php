@@ -100,7 +100,7 @@ final class Application
         $r->add('GET', '/api', fn (): JsonResponse => $this->health());
 
         $r->add('POST', '/api/auth/register', fn (Request $req): JsonResponse => new JsonResponse(201, $this->auth->register($req->json())));
-        $r->add('POST', '/api/auth/login', fn (Request $req): JsonResponse => new JsonResponse(200, $this->auth->login($req->json(), $req->clientIp())));
+        $r->add('POST', '/api/auth/login', fn (Request $req): JsonResponse => new JsonResponse(200, $this->auth->login($req->json(), $req->clientIp($this->config->trustedProxies))));
         $r->add('GET', '/api/auth/me', fn (Request $req): JsonResponse => new JsonResponse(200, ['user' => $this->auth->requireUser($req)]));
         $r->add('POST', '/api/auth/logout', function (Request $req): JsonResponse {
             $this->auth->requireUser($req);
