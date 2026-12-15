@@ -79,6 +79,12 @@ final class Database
                 created_at TEXT NOT NULL,
                 decided_at TEXT
             );
+            CREATE TABLE IF NOT EXISTS login_failures (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT NOT NULL,
+                attempted_at INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_login_failures_email ON login_failures(email, attempted_at);
             CREATE INDEX IF NOT EXISTS idx_predictions_user ON predictions(user_id, id DESC);
             CREATE INDEX IF NOT EXISTS idx_transactions_label ON transactions(is_fraud);
             SQL);

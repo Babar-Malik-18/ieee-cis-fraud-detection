@@ -6,6 +6,7 @@ namespace FraudApi\Service;
 
 use FraudApi\Http\HttpException;
 use FraudApi\Http\Request;
+use FraudApi\Repository\LoginThrottle;
 use FraudApi\Repository\TokenRepository;
 use FraudApi\Repository\UserRepository;
 
@@ -14,11 +15,19 @@ use FraudApi\Repository\UserRepository;
  */
 final class AuthService
 {
+    private ?string $dummyHash = null;
+
     public function __construct(
         private readonly UserRepository $users,
         private readonly TokenRepository $tokens,
+        private readonly LoginThrottle $throttle,
         private readonly int $tokenTtlHours,
     ) {
+    }
+
+    private function dummyHash(): string
+    {
+        return $this->dummyHash ??= password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
     }
 
     /**
@@ -65,10 +74,21 @@ final class AuthService
         $email = strtolower(trim(is_string($input['email'] ?? null) ? $input['email'] : ''));
         $password = is_string($input['password'] ?? null) ? $input['password'] : '';
 
+        $lockedFor = $this->throttle->lockedForSeconds($email);
+        if ($lockedFor > 0) {
+            throw new HttpException(429, 'Too many failed sign-in attempts. Try again later.', ['retry_after_seconds' => $lockedFor]);
+        }
+
         $record = $email === '' ? null : $this->users->findByEmailWithHash($email);
-        if ($record === null || !password_verify($password, $record['password_hash'])) {
+        // Always run password_verify (against a dummy hash for unknown accounts) so the
+        // response time does not reveal whether an email is registered.
+        $valid = password_verify($password, $record['password_hash'] ?? $this->dummyHash());
+        if ($record === null || !$valid) {
+            $this->throttle->recordFailure($email);
+            error_log('[backend-php] failed login attempt');
             throw new HttpException(401, 'Invalid email or password.');
         }
+        $this->throttle->clear($email);
         unset($record['password_hash']);
 
         $this->tokens->purgeExpired();

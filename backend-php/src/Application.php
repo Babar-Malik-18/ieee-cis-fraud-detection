@@ -10,6 +10,7 @@ use FraudApi\Http\HttpException;
 use FraudApi\Http\JsonResponse;
 use FraudApi\Http\Request;
 use FraudApi\Http\Router;
+use FraudApi\Repository\LoginThrottle;
 use FraudApi\Repository\PredictionRepository;
 use FraudApi\Repository\TokenRepository;
 use FraudApi\Repository\TransactionRepository;
@@ -53,7 +54,7 @@ final class Application
         private readonly MlClientInterface $ml,
     ) {
         $this->cors = new Cors($config->corsAllowedOrigins);
-        $this->auth = new AuthService(new UserRepository($pdo), new TokenRepository($pdo), $config->tokenTtlHours);
+        $this->auth = new AuthService(new UserRepository($pdo), new TokenRepository($pdo), new LoginThrottle($pdo), $config->tokenTtlHours);
         $this->transactions = new TransactionRepository($pdo);
         $this->predictions = new PredictionRepository($pdo);
         $this->validator = new FeatureValidator();

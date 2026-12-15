@@ -7,6 +7,7 @@ namespace FraudApi\Tests\Unit;
 use FraudApi\Database\Database;
 use FraudApi\Http\HttpException;
 use FraudApi\Http\Request;
+use FraudApi\Repository\LoginThrottle;
 use FraudApi\Repository\TokenRepository;
 use FraudApi\Repository\UserRepository;
 use FraudApi\Service\AuthService;
@@ -20,7 +21,7 @@ final class AuthServiceTest extends TestCase
     {
         $pdo = Database::connect(':memory:');
         Database::migrate($pdo);
-        $this->auth = new AuthService(new UserRepository($pdo), new TokenRepository($pdo), 1);
+        $this->auth = new AuthService(new UserRepository($pdo), new TokenRepository($pdo), new LoginThrottle($pdo), 1);
     }
 
     public function testRegisterThenLoginIssuesWorkingToken(): void
@@ -63,6 +64,26 @@ final class AuthServiceTest extends TestCase
         $this->expectException(HttpException::class);
         $this->expectExceptionCode(401);
         $this->auth->login(['email' => 'a@example.com', 'password' => 'wrong-password']);
+    }
+
+    public function testRepeatedFailuresLockTheAccountEvenForTheRightPassword(): void
+    {
+        $this->auth->register(['name' => 'A', 'email' => 'a@example.com', 'password' => 'password1']);
+        for ($i = 0; $i < LoginThrottle::MAX_FAILURES; $i++) {
+            try {
+                $this->auth->login(['email' => 'a@example.com', 'password' => 'guess-' . $i]);
+            } catch (HttpException $e) {
+                self::assertSame(401, $e->status);
+            }
+        }
+
+        try {
+            $this->auth->login(['email' => 'a@example.com', 'password' => 'password1']);
+            self::fail('Expected lockout');
+        } catch (HttpException $e) {
+            self::assertSame(429, $e->status);
+            self::assertGreaterThan(0, $e->details['retry_after_seconds']);
+        }
     }
 
     public function testLogoutRevokesToken(): void
