@@ -1,0 +1,23 @@
+# Dependencies are installed inside the image by Composer
+vendor/
+
+# Local runtime data, caches and tooling output
+var/
+.phpunit.cache/
+.phpstan-cache/
+build/
+coverage/
+
+# Tests and dev tooling are not needed at runtime
+tests/
+phpunit.xml.dist
+phpstan.neon
+
+# VCS, editor and secrets
+.git
+.gitignore
+.idea/
+.vscode/
+.env
+.env.*
+*.log
