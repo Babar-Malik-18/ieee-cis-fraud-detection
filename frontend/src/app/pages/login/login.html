@@ -1,0 +1,47 @@
+<section class="card auth-card">
+  <h2>{{ mode() === 'login' ? 'Analyst sign in' : 'Create analyst account' }}</h2>
+  <p class="section-desc">
+    Sign in to analyse transactions with the research model, browse the dataset catalog and record decisions. Accounts are stored by the PHP
+    backend.
+  </p>
+
+  @if (expired) {
+    <div class="info-banner">Your session expired. Please sign in again.</div>
+  }
+
+  <form (ngSubmit)="submit()" class="auth-form">
+    @if (mode() === 'register') {
+      <div class="form-group">
+        <label for="name">Full name</label>
+        <input id="name" name="name" class="form-control" autocomplete="name" [(ngModel)]="name" required>
+      </div>
+    }
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" class="form-control" autocomplete="email" [(ngModel)]="email" required>
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" class="form-control"
+        [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'" [(ngModel)]="password" required minlength="8">
+      @if (mode() === 'register') {
+        <small class="field-hint">At least 8 characters.</small>
+      }
+    </div>
+
+    @if (error(); as message) {
+      <div class="error-banner" role="alert">⚠️ {{ message }}</div>
+    }
+
+    <button type="submit" class="btn-analyze" [disabled]="busy()" data-testid="auth-submit">
+      {{ busy() ? 'Please wait…' : mode() === 'login' ? 'Sign in' : 'Create account' }}
+    </button>
+  </form>
+
+  <p class="auth-switch">
+    {{ mode() === 'login' ? 'New here?' : 'Already registered?' }}
+    <button type="button" class="link-btn" (click)="toggleMode()" data-testid="auth-toggle">
+      {{ mode() === 'login' ? 'Create an account' : 'Sign in instead' }}
+    </button>
+  </p>
+</section>

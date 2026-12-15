@@ -1,31 +1,103 @@
+# ---------------------------------------------------------------------------
+# IEEE-CIS Fraud Detection - multi-technology stack
+#
+#   browser ──► frontend (Angular + nginx :80) ──/api──► backend-php (PHP 8.3 + Apache)
+#                                                            │  internal HTTP
+#                                                            ▼
+#                                                     ml-service (Flask + scikit-learn)
+#
+# Single command:  docker compose up -d --build
+# Configuration:   copy .env.example to .env and adjust (all values have defaults).
+# ---------------------------------------------------------------------------
+
+name: fraud-detection
+
+x-restart: &restart
+  restart: unless-stopped
+
 services:
-  backend:
+  ml-service:
+    <<: *restart
     build:
-      context: ./backend
-      dockerfile: Dockerfile
-    image: ieee-cis-fraud-detection-backend:latest
-    container_name: ieee-cis-backend
-    ports:
-      - "5000:5000"
+      context: ./ml-service
+      args:
+        APP_VERSION: ${APP_VERSION:-1.0.0}
+    image: ${IMAGE_PREFIX:-fraud-detection}/ml-service:${APP_VERSION:-1.0.0}
+    container_name: fraud-ml-service
     environment:
-      - PYTHONUNBUFFERED=1
+      MODEL_PATH: ${MODEL_PATH:-/app/models/model_bundle.joblib}
+      ML_CORS_ORIGINS: ${ML_CORS_ORIGINS:-}
+    # Not published to the host: only reachable by backend-php on the bridge network.
+    expose:
+      - "5000"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if __import__('json').load(urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=4)).get('model_loaded') else 1)"]
       interval: 15s
-      timeout: 5s
-      retries: 5
-      start_period: 15s
-    restart: unless-stopped
+      timeout: 6s
+      retries: 6
+      start_period: 20s
+    networks:
+      fraud-net:
+        ipv4_address: 172.28.0.30
+
+  backend-php:
+    <<: *restart
+    build:
+      context: ./backend-php
+      args:
+        APP_VERSION: ${APP_VERSION:-1.0.0}
+    image: ${IMAGE_PREFIX:-fraud-detection}/backend-php:${APP_VERSION:-1.0.0}
+    container_name: fraud-backend-php
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      ML_SERVICE_URL: http://ml-service:5000
+      ML_TIMEOUT_SECONDS: ${ML_TIMEOUT_SECONDS:-30}
+      DB_PATH: /var/www/html/var/app.sqlite
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://localhost:4200}
+      TOKEN_TTL_HOURS: ${TOKEN_TTL_HOURS:-12}
+      # Only the frontend nginx (fixed IP below) may set X-Real-IP for rate limiting.
+      TRUSTED_PROXIES: 172.28.0.10/32
+    ports:
+      # Bound to localhost by default; the public entry point is the frontend's /api proxy.
+      - "${BACKEND_PHP_BIND:-127.0.0.1}:${BACKEND_PHP_PORT:-8000}:80"
+    volumes:
+      - php-data:/var/www/html/var
+    depends_on:
+      ml-service:
+        condition: service_healthy
+    networks:
+      fraud-net:
+        ipv4_address: 172.28.0.20
 
   frontend:
+    <<: *restart
     build:
       context: ./frontend
-      dockerfile: Dockerfile
-    image: ieee-cis-fraud-detection-frontend:latest
-    container_name: ieee-cis-frontend
+      args:
+        APP_VERSION: ${APP_VERSION:-1.0.0}
+    image: ${IMAGE_PREFIX:-fraud-detection}/frontend:${APP_VERSION:-1.0.0}
+    container_name: fraud-frontend
+    environment:
+      API_BASE_URL: ${API_BASE_URL:-/api}
+      BACKEND_UPSTREAM: http://backend-php:80
     ports:
-      - "4200:4200"
+      - "${FRONTEND_PORT:-8080}:80"
     depends_on:
-      backend:
+      backend-php:
         condition: service_healthy
-    restart: unless-stopped
+    networks:
+      fraud-net:
+        ipv4_address: 172.28.0.10
+
+networks:
+  fraud-net:
+    name: fraud-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  php-data:
+    name: fraud-php-data

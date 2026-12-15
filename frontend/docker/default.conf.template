@@ -1,0 +1,61 @@
+# nginx config for the Angular UI container (rendered by envsubst at start-up).
+# - Serves the static Angular bundle.
+# - Reverse-proxies /api/* to the PHP backend over the Docker bridge network,
+#   so the browser talks to one origin (no CORS needed in this mode).
+# - Rate-limits authentication endpoints per client IP.
+
+limit_req_zone $binary_remote_addr zone=auth_limit:10m rate=10r/m;
+
+server {
+    listen 80;
+    server_name _;
+    server_tokens off;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # Docker's embedded DNS; re-resolve so the UI survives backend restarts.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $php_backend ${BACKEND_UPSTREAM};
+
+    location /api/auth/ {
+        limit_req zone=auth_limit burst=10 nodelay;
+        limit_req_status 429;
+        include /etc/nginx/conf.d/proxy_params.inc;
+    }
+
+    location /api/ {
+        include /etc/nginx/conf.d/proxy_params.inc;
+    }
+
+    location = /env.js {
+        add_header Cache-Control "no-store";
+    }
+
+    location = /nginx-health {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Hashed build assets: long cache, and a real 404 (never index.html) when a stale
+    # client asks for a chunk from a previous deployment.
+    location ~* \.(?:js|css|ico|png|svg|webp|woff2?)$ {
+        try_files $uri =404;
+        expires 7d;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # The SPA shell must always be revalidated so new deployments are picked up.
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+}
