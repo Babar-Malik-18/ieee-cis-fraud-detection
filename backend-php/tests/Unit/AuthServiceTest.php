@@ -66,24 +66,44 @@ final class AuthServiceTest extends TestCase
         $this->auth->login(['email' => 'a@example.com', 'password' => 'wrong-password']);
     }
 
-    public function testRepeatedFailuresLockTheAccountEvenForTheRightPassword(): void
+    public function testRepeatedFailuresThrottleTheAttackerIpButNotTheRealUser(): void
     {
         $this->auth->register(['name' => 'A', 'email' => 'a@example.com', 'password' => 'password1']);
-        for ($i = 0; $i < LoginThrottle::MAX_FAILURES; $i++) {
+        for ($i = 0; $i < LoginThrottle::MAX_PER_ACCOUNT_AND_IP; $i++) {
             try {
-                $this->auth->login(['email' => 'a@example.com', 'password' => 'guess-' . $i]);
+                $this->auth->login(['email' => 'a@example.com', 'password' => 'guess-' . $i], '203.0.113.9');
+                self::fail('Expected 401');
             } catch (HttpException $e) {
                 self::assertSame(401, $e->status);
             }
         }
 
         try {
-            $this->auth->login(['email' => 'a@example.com', 'password' => 'password1']);
-            self::fail('Expected lockout');
+            $this->auth->login(['email' => 'a@example.com', 'password' => 'password1'], '203.0.113.9');
+            self::fail('Expected lockout for the attacking IP');
         } catch (HttpException $e) {
             self::assertSame(429, $e->status);
             self::assertGreaterThan(0, $e->details['retry_after_seconds']);
         }
+
+        // The legitimate owner on another IP is unaffected (no account-wide lockout DoS).
+        $ok = $this->auth->login(['email' => 'a@example.com', 'password' => 'password1'], '198.51.100.7');
+        self::assertSame('a@example.com', $ok['user']['email']);
+    }
+
+    public function testPerIpLimitStopsCredentialStuffingAcrossAccounts(): void
+    {
+        for ($i = 0; $i < LoginThrottle::MAX_PER_IP; $i++) {
+            try {
+                $this->auth->login(['email' => "user{$i}@example.com", 'password' => 'whatever1'], '203.0.113.50');
+            } catch (HttpException $e) {
+                self::assertSame(401, $e->status);
+            }
+        }
+
+        $this->expectException(HttpException::class);
+        $this->expectExceptionCode(429);
+        $this->auth->login(['email' => 'fresh@example.com', 'password' => 'whatever1'], '203.0.113.50');
     }
 
     public function testLogoutRevokesToken(): void

@@ -19,6 +19,7 @@ final class Request
         public readonly array $query = [],
         public readonly array $headers = [],
         public readonly string $rawBody = '',
+        public readonly string $remoteAddr = '127.0.0.1',
     ) {
     }
 
@@ -55,12 +56,28 @@ final class Request
             query: $query,
             headers: $headers,
             rawBody: (string) file_get_contents('php://input'),
+            remoteAddr: is_string($_SERVER['REMOTE_ADDR'] ?? null) ? $_SERVER['REMOTE_ADDR'] : 'unknown',
         );
     }
 
     public function header(string $name): ?string
     {
         return $this->headers[strtolower($name)] ?? null;
+    }
+
+    /**
+     * Client IP used for rate limiting. X-Real-IP is set (overwritten) by the frontend
+     * nginx reverse proxy; the PHP container port is bound to 127.0.0.1 on the host,
+     * so the header cannot be supplied directly by an internet client.
+     */
+    public function clientIp(): string
+    {
+        $forwarded = trim((string) $this->header('x-real-ip'));
+        if ($forwarded !== '' && filter_var($forwarded, FILTER_VALIDATE_IP) !== false) {
+            return $forwarded;
+        }
+
+        return $this->remoteAddr;
     }
 
     public function bearerToken(): ?string

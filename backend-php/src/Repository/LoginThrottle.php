@@ -7,12 +7,17 @@ namespace FraudApi\Repository;
 use PDO;
 
 /**
- * Per-account brute-force protection: after MAX_FAILURES failed logins inside
- * WINDOW_SECONDS the account is temporarily locked (HTTP 429).
+ * Brute-force protection for sign-in.
+ *
+ * Every attempt is *reserved* atomically (BEGIN IMMEDIATE) before the password is
+ * checked, so parallel requests cannot slip past the limit. Limits are keyed on
+ * (email, client IP) and on client IP alone - an attacker on another IP cannot lock
+ * a legitimate user out of their account. Successful sign-in clears the pair's rows.
  */
 final class LoginThrottle
 {
-    public const MAX_FAILURES = 5;
+    public const MAX_PER_ACCOUNT_AND_IP = 5;
+    public const MAX_PER_IP = 20;
     public const WINDOW_SECONDS = 900;
 
     public function __construct(private readonly PDO $pdo)
@@ -20,30 +25,59 @@ final class LoginThrottle
     }
 
     /**
-     * @return int seconds until the account unlocks (0 when not locked)
+     * @return int 0 when the attempt was reserved, otherwise seconds until a retry is allowed
      */
-    public function lockedForSeconds(string $email): int
+    public function reserveAttempt(string $email, string $ip): int
     {
-        $stmt = $this->pdo->prepare(
-            'SELECT COUNT(*) AS failures, MIN(attempted_at) AS oldest FROM login_failures WHERE email = ? AND attempted_at > ?'
-        );
-        $stmt->execute([$email, time() - self::WINDOW_SECONDS]);
-        $row = $stmt->fetch();
-        if (!is_array($row) || (int) $row['failures'] < self::MAX_FAILURES) {
+        $since = time() - self::WINDOW_SECONDS;
+        $this->pdo->exec('BEGIN IMMEDIATE');
+        try {
+            $pair = $this->window('SELECT COUNT(*) AS n, MIN(attempted_at) AS oldest FROM login_attempts WHERE email = ? AND ip = ? AND attempted_at > ?', [$email, $ip, $since]);
+            $perIp = $this->window('SELECT COUNT(*) AS n, MIN(attempted_at) AS oldest FROM login_attempts WHERE ip = ? AND attempted_at > ?', [$ip, $since]);
+
+            $retry = 0;
+            if ($pair['n'] >= self::MAX_PER_ACCOUNT_AND_IP) {
+                $retry = max($retry, $pair['oldest'] + self::WINDOW_SECONDS - time());
+            }
+            if ($perIp['n'] >= self::MAX_PER_IP) {
+                $retry = max($retry, $perIp['oldest'] + self::WINDOW_SECONDS - time());
+            }
+            if ($retry > 0) {
+                $this->pdo->exec('ROLLBACK');
+
+                return max(1, $retry);
+            }
+
+            $this->pdo->prepare('INSERT INTO login_attempts (email, ip, attempted_at) VALUES (?, ?, ?)')->execute([$email, $ip, time()]);
+            $this->pdo->prepare('DELETE FROM login_attempts WHERE attempted_at <= ?')->execute([$since]);
+            $this->pdo->exec('COMMIT');
+
             return 0;
+        } catch (\Throwable $e) {
+            $this->pdo->exec('ROLLBACK');
+            throw $e;
         }
-
-        return max(1, ((int) $row['oldest'] + self::WINDOW_SECONDS) - time());
     }
 
-    public function recordFailure(string $email): void
+    public function clear(string $email, string $ip): void
     {
-        $this->pdo->prepare('INSERT INTO login_failures (email, attempted_at) VALUES (?, ?)')->execute([$email, time()]);
-        $this->pdo->prepare('DELETE FROM login_failures WHERE attempted_at < ?')->execute([time() - self::WINDOW_SECONDS]);
+        $this->pdo->prepare('DELETE FROM login_attempts WHERE email = ? AND ip = ?')->execute([$email, $ip]);
     }
 
-    public function clear(string $email): void
+    /**
+     * @param list<string|int> $params
+     *
+     * @return array{n: int, oldest: int}
+     */
+    private function window(string $sql, array $params): array
     {
-        $this->pdo->prepare('DELETE FROM login_failures WHERE email = ?')->execute([$email]);
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        $row = $stmt->fetch();
+
+        return [
+            'n' => is_array($row) ? (int) $row['n'] : 0,
+            'oldest' => is_array($row) ? (int) $row['oldest'] : 0,
+        ];
     }
 }

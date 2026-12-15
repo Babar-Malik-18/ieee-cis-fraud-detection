@@ -15,7 +15,14 @@ use FraudApi\Repository\UserRepository;
  */
 final class AuthService
 {
-    private ?string $dummyHash = null;
+    /** Every password hash uses bcrypt at this cost, so verify work is identical for all accounts. */
+    public const HASH_OPTIONS = ['cost' => 12];
+
+    /**
+     * Precomputed bcrypt hash (cost 12) of a random throw-away secret. Used for unknown
+     * accounts so a failed sign-in always performs exactly one equally-expensive verify.
+     */
+    private const DUMMY_HASH = '$2y$12$O9QKKTVSSYHOctGCQUN6s.qHRl5HKP9pQjufOJKd67SVTxt5N38sO';
 
     public function __construct(
         private readonly UserRepository $users,
@@ -23,11 +30,6 @@ final class AuthService
         private readonly LoginThrottle $throttle,
         private readonly int $tokenTtlHours,
     ) {
-    }
-
-    private function dummyHash(): string
-    {
-        return $this->dummyHash ??= password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
     }
 
     /**
@@ -58,7 +60,7 @@ final class AuthService
             throw new HttpException(409, 'An account with this email already exists.');
         }
 
-        $user = $this->users->create($name, $email, password_hash($password, PASSWORD_DEFAULT));
+        $user = $this->users->create($name, $email, password_hash($password, PASSWORD_BCRYPT, self::HASH_OPTIONS));
         $token = $this->tokens->issue($user['id'], $this->tokenTtlHours);
 
         return ['user' => $user, 'token' => $token['token'], 'expires_at' => $token['expires_at']];
@@ -69,26 +71,26 @@ final class AuthService
      *
      * @return array{user: array<string, mixed>, token: string, expires_at: string}
      */
-    public function login(array $input): array
+    public function login(array $input, string $clientIp = 'unknown'): array
     {
         $email = strtolower(trim(is_string($input['email'] ?? null) ? $input['email'] : ''));
         $password = is_string($input['password'] ?? null) ? $input['password'] : '';
 
-        $lockedFor = $this->throttle->lockedForSeconds($email);
-        if ($lockedFor > 0) {
-            throw new HttpException(429, 'Too many failed sign-in attempts. Try again later.', ['retry_after_seconds' => $lockedFor]);
+        // Reserve the attempt atomically *before* checking the password.
+        $retryAfter = $this->throttle->reserveAttempt($email, $clientIp);
+        if ($retryAfter > 0) {
+            throw new HttpException(429, 'Too many failed sign-in attempts. Try again later.', ['retry_after_seconds' => $retryAfter]);
         }
 
         $record = $email === '' ? null : $this->users->findByEmailWithHash($email);
-        // Always run password_verify (against a dummy hash for unknown accounts) so the
+        // Exactly one password_verify on every path (dummy hash for unknown accounts) so the
         // response time does not reveal whether an email is registered.
-        $valid = password_verify($password, $record['password_hash'] ?? $this->dummyHash());
+        $valid = password_verify($password, $record['password_hash'] ?? self::DUMMY_HASH);
         if ($record === null || !$valid) {
-            $this->throttle->recordFailure($email);
-            error_log('[backend-php] failed login attempt');
+            error_log('[backend-php] failed login attempt from ' . $clientIp);
             throw new HttpException(401, 'Invalid email or password.');
         }
-        $this->throttle->clear($email);
+        $this->throttle->clear($email, $clientIp);
         unset($record['password_hash']);
 
         $this->tokens->purgeExpired();
