@@ -5,6 +5,8 @@
  * human-readable labels, and representative test payloads.
  */
 
+export type FeatureValue = string | number | null;
+
 export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 export interface ExplanationItem {
@@ -41,7 +43,7 @@ export interface FeatureMetadata {
   label: string;
   group: 'core' | 'card' | 'identity' | 'velocity' | 'timing' | 'match' | 'advanced';
   type: 'number' | 'category';
-  defaultValue: any;
+  defaultValue: FeatureValue;
   min?: number;
   max?: number;
   step?: number;
@@ -250,25 +252,25 @@ export const FEATURE_MEDIANS: Record<string, number> = {
   "amt_vs_card_avg_ratio": 0.6366037337285888
 };
 
-export const AUTHENTIC_SAMPLE: Record<string, any> = {
+export const AUTHENTIC_SAMPLE: Record<string, FeatureValue> = {
   "transaction_amt": 58.95,
   "log_amt": 4.093510881473524,
   "hour_of_day": 1.0,
   "day_of_week": 2.0,
-  "product_cd": 439670.0,
+  "product_cd": "W",
   "has_identity": 0.0,
   "card1": 13899.0,
   "card2": 555.0,
   "card3": 150.0,
-  "card4": 189217.0,
+  "card4": "mastercard",
   "card5": 224.0,
-  "card6": 439938.0,
+  "card6": "debit",
   "addr1": 299.0,
   "addr2": 87.0,
   "dist1": 4.0,
   "dist2": 37.0,
-  "purchaser_email_domain": 100934.0,
-  "recipient_email_domain": 453249.0,
+  "purchaser_email_domain": "yahoo.com",
+  "recipient_email_domain": "missing",
   "C1": 139.0,
   "C2": 107.0,
   "C3": 0.0,
@@ -311,7 +313,7 @@ export const AUTHENTIC_SAMPLE: Record<string, any> = {
   "id_17": 166.0,
   "id_19": 341.0,
   "id_20": 472.0,
-  "device_type": 449730.0,
+  "device_type": "missing",
   "card1_txn_count": 18.0,
   "card1_avg_amt": 158.60555555555553,
   "card1_historical_fraud_rate": 0.0,
@@ -321,25 +323,25 @@ export const AUTHENTIC_SAMPLE: Record<string, any> = {
   "amt_vs_card_avg_ratio": 0.37167676626151536
 };
 
-export const FRAUD_SAMPLE: Record<string, any> = {
+export const FRAUD_SAMPLE: Record<string, FeatureValue> = {
   "transaction_amt": 500.0,
   "log_amt": 6.2166061010848646,
   "hour_of_day": 15.0,
   "day_of_week": 3.0,
-  "product_cd": 33024.0,
+  "product_cd": "H",
   "has_identity": 1.0,
   "card1": 6580.0,
   "card2": 284.0,
   "card3": 150.0,
-  "card4": 384767.0,
+  "card4": "visa",
   "card5": 100.0,
-  "card6": 439938.0,
+  "card6": "debit",
   "addr1": 469.0,
   "addr2": 87.0,
   "dist1": 8.0,
   "dist2": 37.0,
-  "purchaser_email_domain": 228355.0,
-  "recipient_email_domain": 57147.0,
+  "purchaser_email_domain": "gmail.com",
+  "recipient_email_domain": "gmail.com",
   "C1": 1.0,
   "C2": 2.0,
   "C3": 0.0,
@@ -382,7 +384,7 @@ export const FRAUD_SAMPLE: Record<string, any> = {
   "id_17": 166.0,
   "id_19": 561.0,
   "id_20": 350.0,
-  "device_type": 55645.0,
+  "device_type": "mobile",
   "card1_txn_count": 191.0,
   "card1_avg_amt": 122.91633507853402,
   "card1_historical_fraud_rate": 0.07853403141361257,

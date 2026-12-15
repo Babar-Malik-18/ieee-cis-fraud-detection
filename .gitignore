@@ -75,3 +75,4 @@ secrets/
 *.swo
 .DS_Store
 Thumbs.db
+.playwright-mcp/

@@ -66,15 +66,20 @@ final class Request
     }
 
     /**
-     * Client IP used for rate limiting. X-Real-IP is set (overwritten) by the frontend
-     * nginx reverse proxy; the PHP container port is bound to 127.0.0.1 on the host,
-     * so the header cannot be supplied directly by an internet client.
+     * Client IP used for rate limiting. Defaults to the socket peer (REMOTE_ADDR).
+     * X-Real-IP is honoured only when the peer is an explicitly trusted reverse proxy
+     * (TRUSTED_PROXIES, empty by default) - i.e. the frontend nginx container, which
+     * overwrites the header with the real client address.
+     *
+     * @param list<string> $trustedProxies CIDR list
      */
-    public function clientIp(): string
+    public function clientIp(array $trustedProxies = []): string
     {
-        $forwarded = trim((string) $this->header('x-real-ip'));
-        if ($forwarded !== '' && filter_var($forwarded, FILTER_VALIDATE_IP) !== false) {
-            return $forwarded;
+        if ($trustedProxies !== [] && IpAddress::inAny($this->remoteAddr, $trustedProxies)) {
+            $forwarded = trim((string) $this->header('x-real-ip'));
+            if ($forwarded !== '' && filter_var($forwarded, FILTER_VALIDATE_IP) !== false) {
+                return $forwarded;
+            }
         }
 
         return $this->remoteAddr;

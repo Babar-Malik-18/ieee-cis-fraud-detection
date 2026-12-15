@@ -76,6 +76,11 @@ final class UserRepository
         ];
     }
 
+    public function updatePasswordHash(int $id, string $hash): void
+    {
+        $this->pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([$hash, $id]);
+    }
+
     public function emailExists(string $email): bool
     {
         $stmt = $this->pdo->prepare('SELECT 1 FROM users WHERE email = ?');

@@ -91,6 +91,9 @@ final class AuthService
             throw new HttpException(401, 'Invalid email or password.');
         }
         $this->throttle->clear($email, $clientIp);
+        if (password_needs_rehash($record['password_hash'], PASSWORD_BCRYPT, self::HASH_OPTIONS)) {
+            $this->users->updatePasswordHash($record['id'], password_hash($password, PASSWORD_BCRYPT, self::HASH_OPTIONS));
+        }
         unset($record['password_hash']);
 
         $this->tokens->purgeExpired();

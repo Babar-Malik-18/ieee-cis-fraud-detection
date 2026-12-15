@@ -1,0 +1,240 @@
+<main class="dashboard-grid">
+  <section class="card input-panel">
+    <div class="card-header">
+      <h2>Transaction Information</h2>
+      <p class="section-desc">Evaluate transactions across 68 authoritative IEEE-CIS features. Results are stored in your history.</p>
+    </div>
+
+    <div class="presets-bar">
+      <span class="preset-label">Quick Test Presets:</span>
+      <button type="button" class="btn-preset" [class.active]="activePreset() === 'authentic'" (click)="loadPreset('authentic')">🛡️ Authentic Sample</button>
+      <button type="button" class="btn-preset" [class.active]="activePreset() === 'fraud'" (click)="loadPreset('fraud')">🚨 High-Risk Fraud Sample</button>
+      <button type="button" class="btn-preset" [class.active]="activePreset() === 'default'" (click)="loadPreset('default')">⚖️ Baseline Medians</button>
+      <a class="btn-preset" routerLink="/transactions">📂 Pick from dataset catalog</a>
+    </div>
+
+    @if (catalogRef(); as ref) {
+      <div class="info-banner">Loaded catalog record <strong>#{{ ref }}</strong> from the research dataset. Edit any field, then analyze.</div>
+    }
+
+    <nav class="form-tabs" aria-label="Feature groups">
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'core'" (click)="setTab('core')">💳 Core & Card</button>
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'identity'" (click)="setTab('identity')">🌐 Digital Identity</button>
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'velocity'" (click)="setTab('velocity')">📊 Behavioral & Counts</button>
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'timing'" (click)="setTab('timing')">⏱️ Deltas (D1-D15)</button>
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'match'" (click)="setTab('match')">🔍 Matches (M1-M9)</button>
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'advanced'" (click)="setTab('advanced')">🛡️ Telemetry (id_01-20)</button>
+    </nav>
+
+    <form class="feature-form" (ngSubmit)="analyzeTransaction()">
+      @switch (activeTab) {
+        @case ('core') {
+          <div class="fields-grid">
+            <div class="form-group highlight-group">
+              <label for="transaction_amt">Transaction Amount ($ USD) *</label>
+              <input id="transaction_amt" type="number" step="0.01" min="0" [(ngModel)]="formData['transaction_amt']"
+                (ngModelChange)="syncLogAmount()" name="transaction_amt" required class="form-control" placeholder="e.g. 150.00">
+              <small class="field-hint">Monetary value of the transaction.</small>
+            </div>
+            <div class="form-group">
+              <label for="log_amt">Log Amount (log_amt)</label>
+              <input id="log_amt" type="number" step="0.001" [(ngModel)]="formData['log_amt']" name="log_amt" class="form-control" readonly>
+              <small class="field-hint">Calculated ln(1 + amount).</small>
+            </div>
+            <div class="form-group">
+              <label for="product_cd">Product Code (product_cd) *</label>
+              <select id="product_cd" [(ngModel)]="formData['product_cd']" name="product_cd" class="form-control">
+                @for (opt of categories['product_cd']; track opt) { <option [value]="opt">{{ opt }}</option> }
+              </select>
+              <small class="field-hint">Service/product category code.</small>
+            </div>
+            <div class="form-group">
+              <label for="is_high_risk_product">High Risk Product Flag</label>
+              <select id="is_high_risk_product" [(ngModel)]="formData['is_high_risk_product']" name="is_high_risk_product" class="form-control">
+                <option [ngValue]="0">0 - Standard Risk</option>
+                <option [ngValue]="1">1 - High Risk Product Category</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="card4">Card Network (card4)</label>
+              <select id="card4" [(ngModel)]="formData['card4']" name="card4" class="form-control">
+                @for (opt of categories['card4']; track opt) { <option [value]="opt">{{ opt }}</option> }
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="card6">Card Type (card6)</label>
+              <select id="card6" [(ngModel)]="formData['card6']" name="card6" class="form-control">
+                @for (opt of categories['card6']; track opt) { <option [value]="opt">{{ opt }}</option> }
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="card1">Card ID Hash (card1)</label>
+              <input id="card1" type="number" [(ngModel)]="formData['card1']" name="card1" class="form-control">
+              <small class="field-hint">Primary card identifier code.</small>
+            </div>
+            <div class="form-group">
+              <label for="card2">Card Bank Code (card2)</label>
+              <input id="card2" type="number" [(ngModel)]="formData['card2']" name="card2" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="addr1">Billing Region Code (addr1)</label>
+              <input id="addr1" type="number" [(ngModel)]="formData['addr1']" name="addr1" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="hour_of_day">Hour of Day (0-23 UTC)</label>
+              <input id="hour_of_day" type="number" min="0" max="23" [(ngModel)]="formData['hour_of_day']" name="hour_of_day" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="day_of_week">Day of Week (0-6)</label>
+              <input id="day_of_week" type="number" min="0" max="6" [(ngModel)]="formData['day_of_week']" name="day_of_week" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="has_identity">Identity Attached</label>
+              <select id="has_identity" [(ngModel)]="formData['has_identity']" name="has_identity" class="form-control">
+                <option [ngValue]="0">0 - No Identity Record</option>
+                <option [ngValue]="1">1 - Identity Record Present</option>
+              </select>
+            </div>
+          </div>
+        }
+        @case ('identity') {
+          <div class="fields-grid">
+            <div class="form-group">
+              <label for="purchaser_email_domain">Purchaser Email Domain</label>
+              <select id="purchaser_email_domain" [(ngModel)]="formData['purchaser_email_domain']" name="purchaser_email_domain" class="form-control">
+                @for (opt of categories['purchaser_email_domain']; track opt) { <option [value]="opt">{{ opt }}</option> }
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="recipient_email_domain">Recipient Email Domain</label>
+              <select id="recipient_email_domain" [(ngModel)]="formData['recipient_email_domain']" name="recipient_email_domain" class="form-control">
+                @for (opt of categories['recipient_email_domain']; track opt) { <option [value]="opt">{{ opt }}</option> }
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="device_type">Device Type</label>
+              <select id="device_type" [(ngModel)]="formData['device_type']" name="device_type" class="form-control">
+                @for (opt of categories['device_type']; track opt) { <option [value]="opt">{{ opt }}</option> }
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dist1">Distance Metric 1 (dist1)</label>
+              <input id="dist1" type="number" step="0.1" [(ngModel)]="formData['dist1']" name="dist1" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="dist2">Distance Metric 2 (dist2)</label>
+              <input id="dist2" type="number" step="0.1" [(ngModel)]="formData['dist2']" name="dist2" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="addr2">Billing Country Code (addr2)</label>
+              <input id="addr2" type="number" [(ngModel)]="formData['addr2']" name="addr2" class="form-control">
+            </div>
+          </div>
+        }
+        @case ('velocity') {
+          <div class="fields-grid">
+            <div class="form-group highlight-group">
+              <label for="card1_historical_fraud_rate">Card Historical Fraud Rate *</label>
+              <input id="card1_historical_fraud_rate" type="number" step="0.001" min="0" max="1" [(ngModel)]="formData['card1_historical_fraud_rate']"
+                name="card1_historical_fraud_rate" class="form-control">
+              <small class="field-hint">Key risk feature (0.0 to 1.0).</small>
+            </div>
+            <div class="form-group">
+              <label for="card1_txn_count">Card Historical Txn Count</label>
+              <input id="card1_txn_count" type="number" [(ngModel)]="formData['card1_txn_count']" name="card1_txn_count" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="card1_avg_amt">Card Average Amount ($)</label>
+              <input id="card1_avg_amt" type="number" step="0.1" [(ngModel)]="formData['card1_avg_amt']" name="card1_avg_amt" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="amt_vs_card_avg_ratio">Amount vs Card Avg Ratio</label>
+              <input id="amt_vs_card_avg_ratio" type="number" step="0.01" [(ngModel)]="formData['amt_vs_card_avg_ratio']" name="amt_vs_card_avg_ratio" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="email_historical_fraud_rate">Email Historical Fraud Rate</label>
+              <input id="email_historical_fraud_rate" type="number" step="0.001" [(ngModel)]="formData['email_historical_fraud_rate']" name="email_historical_fraud_rate" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="email_txn_count">Email Historical Txn Count</label>
+              <input id="email_txn_count" type="number" [(ngModel)]="formData['email_txn_count']" name="email_txn_count" class="form-control">
+            </div>
+            @for (num of countFeatures; track num) {
+              <div class="form-group">
+                <label [for]="'C' + num">Count Metric C{{ num }}</label>
+                <input [id]="'C' + num" type="number" [(ngModel)]="formData['C' + num]" [name]="'C' + num" class="form-control">
+              </div>
+            }
+          </div>
+        }
+        @case ('timing') {
+          <div class="fields-grid">
+            @for (num of deltaFeatures; track num) {
+              <div class="form-group">
+                <label [for]="'D' + num">Time Delta D{{ num }} (Days)</label>
+                <input [id]="'D' + num" type="number" step="0.1" [(ngModel)]="formData['D' + num]" [name]="'D' + num" class="form-control">
+                <small class="field-hint">Elapsed time since previous event.</small>
+              </div>
+            }
+          </div>
+        }
+        @case ('match') {
+          <div class="fields-grid">
+            @for (num of matchFeatures; track num) {
+              <div class="form-group">
+                <label [for]="'M' + num + '_enc'">Match Indicator M{{ num }}</label>
+                <input [id]="'M' + num + '_enc'" type="number" [(ngModel)]="formData['M' + num + '_enc']" [name]="'M' + num + '_enc'" class="form-control">
+                <small class="field-hint">Name/address matching verification flag.</small>
+              </div>
+            }
+          </div>
+        }
+        @case ('advanced') {
+          <div class="fields-grid">
+            @for (num of identityFeatures; track num) {
+              <div class="form-group">
+                <label [for]="'id_' + num">Security Metric id_{{ num }}</label>
+                <input [id]="'id_' + num" type="number" step="0.1" [(ngModel)]="formData['id_' + num]" [name]="'id_' + num" class="form-control">
+              </div>
+            }
+          </div>
+        }
+      }
+
+      @if (errorMessage(); as message) {
+        <div class="error-banner" role="alert">⚠️ {{ message }}</div>
+      }
+
+      <div class="form-actions">
+        <button type="submit" class="btn-analyze" [disabled]="isLoading()" data-testid="analyze-submit">
+          @if (isLoading()) { <span class="spinner"></span> }
+          {{ isLoading() ? 'Analyzing Transaction...' : 'Analyze Transaction Risk' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  @if (record(); as rec) {
+    <div class="result-column">
+      <div class="saved-banner">✔ Result saved as prediction <strong>#{{ rec.id }}</strong>. <a routerLink="/history">Review &amp; decide in History →</a></div>
+      @if (rec.result; as result) {
+        <app-prediction-result [result]="result" [groundTruth]="rec.ground_truth" />
+      }
+    </div>
+  } @else {
+    <section class="card empty-panel">
+      <div class="empty-content">
+        <div class="empty-icon" aria-hidden="true">📊</div>
+        <h3>Ready for Risk Analysis</h3>
+        <p>Select a preset or a real record from the dataset catalog, then click <strong>"Analyze Transaction Risk"</strong>. The PHP API forwards
+          the features to the Python ML service and returns:</p>
+        <div class="features-list">
+          <div class="feature-item"><span class="feat-icon" aria-hidden="true">🎯</span><strong>Binary Prediction:</strong> FRAUD vs AUTHENTIC</div>
+          <div class="feature-item"><span class="feat-icon" aria-hidden="true">📈</span><strong>Calibrated Probabilities:</strong> Statistical model confidence</div>
+          <div class="feature-item"><span class="feat-icon" aria-hidden="true">🔍</span><strong>Tree Explainability:</strong> Local feature contribution factors</div>
+          <div class="feature-item"><span class="feat-icon" aria-hidden="true">🛡️</span><strong>Prevention Guidance:</strong> Automated action recommendations</div>
+        </div>
+      </div>
+    </section>
+  }
+</main>

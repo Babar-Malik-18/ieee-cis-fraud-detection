@@ -1,0 +1,56 @@
+<p class="breadcrumb"><a routerLink="/transactions">← Back to catalog</a></p>
+
+@if (error(); as message) {
+  <div class="error-banner" role="alert">⚠️ {{ message }}</div>
+}
+
+@if (transaction(); as tx) {
+  <main class="dashboard-grid">
+    <section class="card page-card">
+      <div class="card-header">
+        <h2>Transaction <code>{{ tx.transaction_id }}</code></h2>
+        <p class="section-desc">
+          {{ tx.amount | currency: 'USD' }} · product {{ tx.product_cd ?? '—' }} · {{ tx.card4 ?? '—' }} {{ tx.card6 ?? '' }} · ground truth
+          <span class="pill" [class.pill-fraud]="tx.label === 'FRAUD'" [class.pill-ok]="tx.label === 'AUTHENTIC'">{{ tx.label }}</span>
+        </p>
+      </div>
+
+      <div class="detail-actions">
+        <button type="button" class="btn-analyze" (click)="runModel()" [disabled]="predicting()" data-testid="run-model">
+          @if (predicting()) { <span class="spinner"></span> }
+          {{ predicting() ? 'Running model…' : 'Run fraud model on this record' }}
+        </button>
+        <a class="btn-secondary" routerLink="/analyze" [queryParams]="{ ref: tx.id }">Edit features in Analyzer</a>
+      </div>
+
+      <h3 class="subheading">Model input features (label excluded)</h3>
+      <dl class="feature-grid">
+        @for (entry of featureEntries(tx); track entry[0]) {
+          <div class="feature-cell">
+            <dt><code>{{ entry[0] }}</code></dt>
+            <dd>{{ entry[1] }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    @if (record(); as rec) {
+      <div class="result-column">
+        <div class="saved-banner">✔ Saved as prediction <strong>#{{ rec.id }}</strong>. <a routerLink="/history">Record a decision in History →</a></div>
+        @if (rec.result; as result) {
+          <app-prediction-result [result]="result" [groundTruth]="tx.label" />
+        }
+      </div>
+    } @else {
+      <section class="card empty-panel">
+        <div class="empty-content">
+          <div class="empty-icon" aria-hidden="true">🧪</div>
+          <h3>Validate the model on real data</h3>
+          <p>Run the Random Forest on this record and compare its prediction with the dataset's ground-truth label.</p>
+        </div>
+      </section>
+    }
+  </main>
+} @else if (loading()) {
+  <p class="section-desc">Loading transaction…</p>
+}

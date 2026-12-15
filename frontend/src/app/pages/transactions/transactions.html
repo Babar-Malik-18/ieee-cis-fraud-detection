@@ -1,0 +1,71 @@
+<section class="card page-card">
+  <div class="card-header">
+    <h2>Transaction Catalog</h2>
+    <p class="section-desc">
+      Real records from the IEEE-CIS research dataset, served by the PHP API. Open a record to send it to the fraud model and compare the
+      prediction with the ground-truth label.
+    </p>
+  </div>
+
+  <form class="filters-bar" (ngSubmit)="applyFilters()">
+    <div class="form-group">
+      <label for="label-filter">Ground-truth label</label>
+      <select id="label-filter" class="form-control" name="label" [(ngModel)]="label" (ngModelChange)="applyFilters()">
+        <option value="all">All records</option>
+        <option value="fraud">Fraud only</option>
+        <option value="authentic">Authentic only</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="search">Transaction ID starts with</label>
+      <input id="search" class="form-control" name="q" [(ngModel)]="search" placeholder="e.g. 3010" inputmode="numeric">
+    </div>
+    <button type="submit" class="btn-secondary">Search</button>
+  </form>
+
+  @if (error(); as message) {
+    <div class="error-banner" role="alert">⚠️ {{ message }}</div>
+  }
+
+  <div class="table-wrap">
+    <table class="data-table" data-testid="transactions-table">
+      <thead>
+        <tr>
+          <th scope="col">Transaction ID</th>
+          <th scope="col">Amount</th>
+          <th scope="col">Product</th>
+          <th scope="col">Card</th>
+          <th scope="col">Email domain</th>
+          <th scope="col">Device</th>
+          <th scope="col">Label</th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id) {
+          <tr>
+            <td><code>{{ row.transaction_id }}</code></td>
+            <td>{{ row.amount | currency: 'USD' }}</td>
+            <td>{{ row.product_cd ?? '—' }}</td>
+            <td>{{ row.card4 ?? '—' }} / {{ row.card6 ?? '—' }}</td>
+            <td>{{ row.purchaser_email_domain ?? '—' }}</td>
+            <td>{{ row.device_type ?? '—' }}</td>
+            <td><span class="pill" [class.pill-fraud]="row.label === 'FRAUD'" [class.pill-ok]="row.label === 'AUTHENTIC'">{{ row.label }}</span></td>
+            <td><a class="link-btn" [routerLink]="['/transactions', row.id]">Open →</a></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="empty-row">{{ loading() ? 'Loading…' : 'No transactions match the filters.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @let m = meta();
+  <div class="pager">
+    <button type="button" class="btn-secondary" [disabled]="m.page <= 1 || loading()" (click)="load(m.page - 1)">← Previous</button>
+    <span>Page {{ m.page }} of {{ m.pages }} · {{ m.total }} records</span>
+    <button type="button" class="btn-secondary" [disabled]="m.page >= m.pages || loading()" (click)="load(m.page + 1)">Next →</button>
+  </div>
+</section>
