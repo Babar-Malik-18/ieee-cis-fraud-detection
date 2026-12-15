@@ -7,6 +7,7 @@ namespace FraudApi;
 use FraudApi\Database\Database;
 use FraudApi\Http\Cors;
 use FraudApi\Http\HttpException;
+use FraudApi\Http\IpAddress;
 use FraudApi\Http\JsonResponse;
 use FraudApi\Http\Request;
 use FraudApi\Http\Router;
@@ -74,6 +75,15 @@ final class Application
 
     public function handle(Request $request): JsonResponse
     {
+        if (
+            $this->config->appEnv === 'production'
+            && $request->header('x-real-ip') !== null
+            && !IpAddress::inAny($request->remoteAddr, $this->config->trustedProxies)
+        ) {
+            error_log('[backend-php] WARNING: X-Real-IP received from untrusted peer ' . $request->remoteAddr
+                . ' - set TRUSTED_PROXIES to the reverse proxy address or login rate limits become shared.');
+        }
+
         if ($this->cors->isPreflight($request)) {
             return $this->cors->preflight($request);
         }
