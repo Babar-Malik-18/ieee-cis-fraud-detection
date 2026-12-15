@@ -11,7 +11,7 @@ import joblib
 import pandas as pd
 
 def generate_payloads():
-    bundle_path = os.path.join(os.path.dirname(__file__), "models", "model_bundle.joblib")
+    bundle_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models", "model_bundle.joblib")
     if not os.path.exists(bundle_path):
         raise FileNotFoundError(f"Model bundle not found at {bundle_path}")
 
@@ -20,7 +20,7 @@ def generate_payloads():
     medians = bundle["feature_medians"]
 
     # Load sample data if available
-    sample_csv = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "sample_inputs.csv")
+    sample_csv = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "dataset", "sample_inputs.csv")
     if os.path.exists(sample_csv):
         df = pd.read_csv(sample_csv)
         # Row 0 is legitimate, Row 1 is fraud
@@ -37,12 +37,12 @@ def generate_payloads():
     clean_legit = {k: (float(v) if isinstance(v, (int, float)) else str(v)) for k, v in legit_row.items() if k in feature_names}
     clean_fraud = {k: (float(v) if isinstance(v, (int, float)) else str(v)) for k, v in fraud_row.items() if k in feature_names}
 
-    payload_path = os.path.join(os.path.dirname(__file__), "test_payload.json")
+    payload_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "test_payload.json")
     with open(payload_path, "w", encoding="utf-8") as f:
         json.dump(clean_legit, f, indent=2)
     print(f"Created standard payload at: {payload_path}")
 
-    fraud_payload_path = os.path.join(os.path.dirname(__file__), "test_payload_fraud.json")
+    fraud_payload_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "test_payload_fraud.json")
     with open(fraud_payload_path, "w", encoding="utf-8") as f:
         json.dump(clean_fraud, f, indent=2)
     print(f"Created fraud payload at: {fraud_payload_path}")

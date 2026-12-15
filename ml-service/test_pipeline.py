@@ -1,5 +1,5 @@
 """
-backend/test_pipeline.py
+ml-service/test_pipeline.py
 Direct unit test for the inference pipeline and model bundle.
 Verifies bundle loading, feature schema compatibility, prediction, probability calculation,
 local tree explainability, and novelty prevention engine.

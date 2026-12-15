@@ -13,10 +13,15 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 
 app = Flask(__name__)
-CORS(app)
+# The ML service is internal (reached by the PHP backend over the Docker network),
+# so cross-origin access is limited to origins listed in ML_CORS_ORIGINS.
+CORS(app, origins=[o.strip() for o in os.environ.get("ML_CORS_ORIGINS", "*").split(",") if o.strip()])
 
-# Load model bundle
-BUNDLE_PATH = os.path.join(os.path.dirname(__file__), "models", "model_bundle.joblib")
+# Load model bundle (path configurable via MODEL_PATH environment variable)
+BUNDLE_PATH = os.environ.get(
+    "MODEL_PATH",
+    os.path.join(os.path.dirname(__file__), "models", "model_bundle.joblib"),
+)
 bundle = None
 
 def load_bundle():

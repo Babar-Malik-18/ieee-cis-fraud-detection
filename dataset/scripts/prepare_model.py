@@ -19,7 +19,7 @@ start_time = time.time()
 
 # 1. Load Complete CSV to extract exact categorical frequency mappings and categories
 print("Loading complete dataset for categorical extraction...")
-df_complete = pd.read_csv("IEEE_CIS_Fraud_Detection_Complete.csv")
+df_complete = pd.read_csv("dataset/raw/IEEE_CIS_Fraud_Detection_Complete.csv")
 print(f"Loaded complete dataset: shape = {df_complete.shape}")
 
 categorical_columns = [
@@ -56,7 +56,7 @@ del df_complete
 
 # 2. Load Cleaned Preprocessed CSV
 print("Loading preprocessed dataset for training...")
-df_clean = pd.read_csv("IEEE_CIS_Fraud_Detection_Cleaned_Preprocessed.csv")
+df_clean = pd.read_csv("dataset/raw/IEEE_CIS_Fraud_Detection_Cleaned_Preprocessed.csv")
 print(f"Loaded preprocessed dataset: shape = {df_clean.shape}")
 
 target_col = "is_fraud"
@@ -135,8 +135,8 @@ print("Top 10 features by importance:")
 for feat, imp in sorted_importances[:10]:
     print(f"  {feat}: {imp:.4f}")
 
-# 7. Create backend/models directory and assemble model bundle
-os.makedirs("backend/models", exist_ok=True)
+# 7. Create ml-service/models directory and assemble model bundle
+os.makedirs("ml-service/models", exist_ok=True)
 
 model_bundle = {
     "model": rf_model,
@@ -176,7 +176,7 @@ model_bundle = {
     }
 }
 
-bundle_path = "backend/models/model_bundle.joblib"
+bundle_path = "ml-service/models/model_bundle.joblib"
 print(f"Saving model bundle to {bundle_path}...")
 joblib.dump(model_bundle, bundle_path, compress=3)
 bundle_size_mb = os.path.getsize(bundle_path) / (1024 * 1024)
@@ -194,7 +194,7 @@ sample_legit = X_test.iloc[[legit_indices[0]]].copy()
 sample_legit["is_fraud"] = 0
 
 sample_combined = pd.concat([sample_legit, sample_fraud], axis=0)
-sample_combined.to_csv("data/sample_inputs.csv", index=False)
-print("Saved data/sample_inputs.csv with genuine test cases!")
+sample_combined.to_csv("dataset/sample_inputs.csv", index=False)
+print("Saved dataset/sample_inputs.csv with genuine test cases!")
 
 print(f"All done in {time.time() - start_time:.2f}s!")

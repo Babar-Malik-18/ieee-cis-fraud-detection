@@ -23,21 +23,48 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Large Datasets (>100MB blocked by GitHub)
+# Large Datasets (>100MB blocked by GitHub) - full exports live in dataset/raw/
 *.csv
-!data/sample_inputs.csv
+!dataset/*.csv
+!backend-php/database/seed/*.csv
+dataset/raw/
 *.parquet
 *.zip
 *.tar.gz
 
-# Temporary Inspection Dumps
+# Temporary Inspection Dumps / local scratch notes
 notebook_dump.txt
 paper_dump.txt
 inspect_*.py
+docs/dev-notes/
+
+# PHP
+backend-php/vendor/
+backend-php/var/
+.phpunit.cache/
+
+# LaTeX build by-products (compiled PDF is committed explicitly)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# Ansible
+ansible/*.retry
+
 
 # Environment Secrets & IDE
 .env
 .env.*
+!.env.example
+Credentials.txt
+*credentials*
+*.pem
+*.key
 secrets/
 .vscode/*
 !.vscode/extensions.json

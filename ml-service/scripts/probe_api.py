@@ -2,7 +2,7 @@ import json
 import sys
 import os
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "backend")))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from app import app
 
 client = app.test_client()
@@ -13,7 +13,7 @@ print(f"Status Code: {res_health.status_code}")
 print(json.dumps(res_health.get_json(), indent=2))
 
 print("\n=== 2. PREDICT AUTHENTIC SAMPLE ===")
-with open("backend/test_payload.json", "r", encoding="utf-8") as f:
+with open("ml-service/test_payload.json", "r", encoding="utf-8") as f:
     legit_data = json.load(f)
 
 res_legit = client.post("/predict", json=legit_data)
@@ -32,7 +32,7 @@ for rec in legit_json["recommendations"][:2]:
     print(f"  ➔ {rec}")
 
 print("\n=== 3. PREDICT HIGH-RISK FRAUD SAMPLE ===")
-with open("backend/test_payload_fraud.json", "r", encoding="utf-8") as f:
+with open("ml-service/test_payload_fraud.json", "r", encoding="utf-8") as f:
     fraud_data = json.load(f)
 
 res_fraud = client.post("/predict", json=fraud_data)

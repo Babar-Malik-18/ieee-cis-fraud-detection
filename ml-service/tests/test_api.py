@@ -1,5 +1,5 @@
 """
-backend/tests/test_api.py
+ml-service/tests/test_api.py
 Pytest suite for Flask REST API.
 Tests health endpoint, valid prediction, error handling, bad input types, and contract safety.
 """
@@ -9,7 +9,7 @@ import json
 import pytest
 import sys
 
-# Ensure backend directory is in path
+# Ensure ml-service directory is in path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from app import app
 
