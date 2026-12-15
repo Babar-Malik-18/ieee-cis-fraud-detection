@@ -34,5 +34,5 @@ def test_model_bundle_contents():
     assert bundle["metadata"]["algorithm"] == "RandomForestClassifier"
 
 def test_data_sample_exists():
-    sample_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "sample_inputs.csv")
-    assert os.path.exists(sample_path), "data/sample_inputs.csv is missing."
+    sample_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "dataset", "sample_inputs.csv")
+    assert os.path.exists(sample_path), "dataset/sample_inputs.csv is missing."

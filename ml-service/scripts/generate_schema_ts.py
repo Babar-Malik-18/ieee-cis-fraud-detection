@@ -1,17 +1,17 @@
 import json
 import joblib
 
-bundle = joblib.load('backend/models/model_bundle.joblib')
+bundle = joblib.load('ml-service/models/model_bundle.joblib')
 feature_names = bundle['feature_names']
 medians = bundle['feature_medians']
 stats = bundle['feature_stats']
 cat_cols = bundle['categorical_columns']
 allowed_cats = bundle['category_allowed_values']
 
-with open('backend/test_payload.json') as f:
+with open('ml-service/test_payload.json') as f:
     legit_sample = json.load(f)
 
-with open('backend/test_payload_fraud.json') as f:
+with open('ml-service/test_payload_fraud.json') as f:
     fraud_sample = json.load(f)
 
 ts_content = f"""/**
