@@ -41,9 +41,18 @@ chown -R ubuntu:ubuntu "$APP_DIR"
 cd "$APP_DIR"
 cp -n .env.example .env
 sed -i 's/^FRONTEND_PORT=.*/FRONTEND_PORT=80/' .env
-PUBLIC_IP=$(curl -s -H "X-aws-ec2-metadata-token: $(curl -s -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')" \
-  http://169.254.169.254/latest/meta-data/public-ipv4 || true)
-if [ "$ENABLE_TLS" = "true" ] && [ -n "$PUBLIC_IP" ]; then
+IMDS_TOKEN=$(curl -fsS -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' || true)
+PUBLIC_IP=$(curl -fsS -H "X-aws-ec2-metadata-token: ${IMDS_TOKEN}"   http://169.254.169.254/latest/meta-data/public-ipv4 || true)
+if [[ ! "$PUBLIC_IP" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
+  PUBLIC_IP=""
+fi
+
+if [ "$ENABLE_TLS" = "true" ]; then
+  # Fail closed: never fall back to plain HTTP when TLS was requested.
+  if [ -z "$DOMAIN" ] && [ -z "$PUBLIC_IP" ]; then
+    echo "ERROR: ENABLE_TLS=true but no DOMAIN given and no public IPv4 found; refusing to start over plain HTTP." >&2
+    exit 1
+  fi
   DOMAIN="${DOMAIN:-${PUBLIC_IP//./-}.sslip.io}"
   {
     echo "COMPOSE_FILE=compose.yaml:compose.tls.yaml"
@@ -52,10 +61,13 @@ if [ "$ENABLE_TLS" = "true" ] && [ -n "$PUBLIC_IP" ]; then
   } >> .env
   sed -i "s#^CORS_ALLOWED_ORIGINS=.*#CORS_ALLOWED_ORIGINS=https://${DOMAIN}#" .env
   echo "Public URL: https://${DOMAIN}/"
-elif [ -n "$PUBLIC_IP" ]; then
-  # Plain-HTTP fallback (credentials unencrypted in transit - demo use only)
-  sed -i "s#^CORS_ALLOWED_ORIGINS=.*#CORS_ALLOWED_ORIGINS=http://${PUBLIC_IP}#" .env
-  echo "Public URL: http://${PUBLIC_IP}/"
+else
+  # Explicit opt-out (ENABLE_TLS=false): credentials travel unencrypted - demo use only.
+  echo "WARNING: TLS disabled; the application is served over plain HTTP." >&2
+  if [ -n "$PUBLIC_IP" ]; then
+    sed -i "s#^CORS_ALLOWED_ORIGINS=.*#CORS_ALLOWED_ORIGINS=http://${PUBLIC_IP}#" .env
+    echo "Public URL: http://${PUBLIC_IP}/"
+  fi
 fi
 chmod 600 .env
 
