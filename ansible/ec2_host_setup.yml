@@ -1,0 +1,97 @@
+# ---------------------------------------------------------------------------
+# ec2_host_setup.yml — prepares an Ubuntu EC2 instance over SSH:
+#   Docker Engine + Compose plugin (official Docker apt repo), repo checkout,
+#   .env from template, and `docker compose up -d --build`.
+#
+#   ansible-playbook -i ansible/inventory.ini ansible/ec2_host_setup.yml \
+#     -e repo_url=https://github.com/<user>/<repo>.git -e repo_version=main
+# (fill in the [ec2_hosts] group in inventory.ini first)
+# ---------------------------------------------------------------------------
+- name: Provision Docker host and deploy the stack on AWS EC2
+  hosts: ec2_hosts
+  become: true
+
+  vars:
+    repo_url: https://github.com/Babar-Malik-18/ieee-cis-fraud-detection.git
+    repo_version: main
+    app_dir: /opt/fraud-detection
+    app_user: "{{ ansible_user | default('ubuntu') }}"
+
+  tasks:
+    - name: Install prerequisites
+      ansible.builtin.apt:
+        name: [ca-certificates, curl, git, gnupg]
+        state: present
+        update_cache: true
+
+    - name: Add Docker GPG key
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: "0644"
+
+    - name: Add Docker apt repository
+      ansible.builtin.apt_repository:
+        repo: >-
+          deb [arch={{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }} signed-by=/etc/apt/keyrings/docker.asc]
+          https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable
+        filename: docker
+        state: present
+
+    - name: Install Docker Engine and Compose plugin
+      ansible.builtin.apt:
+        name: [docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin]
+        state: present
+        update_cache: true
+
+    - name: Enable and start Docker
+      ansible.builtin.systemd:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Allow the deploy user to run docker
+      ansible.builtin.user:
+        name: "{{ app_user }}"
+        groups: docker
+        append: true
+
+    - name: Check out the application repository
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ app_dir }}"
+        version: "{{ repo_version }}"
+        force: false
+      become_user: root
+
+    - name: Create .env from template when missing
+      ansible.builtin.copy:
+        src: "{{ app_dir }}/.env.example"
+        dest: "{{ app_dir }}/.env"
+        remote_src: true
+        force: false
+        mode: "0600"
+
+    - name: Serve the UI on port 80
+      ansible.builtin.lineinfile:
+        path: "{{ app_dir }}/.env"
+        regexp: "^FRONTEND_PORT="
+        line: FRONTEND_PORT=80
+
+    - name: Build and start the stack
+      ansible.builtin.command:
+        cmd: docker compose up -d --build --wait
+        chdir: "{{ app_dir }}"
+      register: compose_up
+      changed_when: "'Started' in compose_up.stderr or 'Created' in compose_up.stderr"
+
+    - name: Verify the public health endpoint locally
+      ansible.builtin.uri:
+        url: http://127.0.0.1/api/health
+        return_content: true
+      register: health
+      failed_when: health.json.status != 'ok'
+
+    - name: Show health
+      ansible.builtin.debug:
+        var: health.json
