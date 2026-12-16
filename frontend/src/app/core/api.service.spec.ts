@@ -26,6 +26,16 @@ describe('ApiService', () => {
     req.flush({ data: [], meta: { page: 2, per_page: 15, total: 0, pages: 1 } });
   });
 
+  it('requests a filtered page of prediction history', () => {
+    api.predictions({ page: 3, perPage: 25, prediction: 'fraud', decision: 'pending' }).subscribe();
+    const req = httpMock.expectOne((r) => r.url === '/api/predictions');
+    expect(req.request.params.get('page')).toBe('3');
+    expect(req.request.params.get('per_page')).toBe('25');
+    expect(req.request.params.get('prediction')).toBe('fraud');
+    expect(req.request.params.get('decision')).toBe('pending');
+    req.flush({ data: [], meta: { page: 3, per_page: 25, total: 0, pages: 1 } });
+  });
+
   it('reports the API as offline instead of throwing when health fails', () => {
     let result: HealthResponse | undefined;
     api.health().subscribe((h) => (result = h));

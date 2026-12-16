@@ -130,11 +130,7 @@ final class Application
         });
 
         $r->add('POST', '/api/predictions', fn (Request $req): JsonResponse => $this->createPrediction($req));
-        $r->add('GET', '/api/predictions', function (Request $req): JsonResponse {
-            $user = $this->auth->requireUser($req);
-
-            return new JsonResponse(200, ['data' => $this->predictions->listForUser($user['id'], $req->queryInt('limit', 50, 1, 200))]);
-        });
+        $r->add('GET', '/api/predictions', fn (Request $req): JsonResponse => $this->listPredictions($req));
         $r->add('GET', '/api/predictions/{id}', function (Request $req, array $p): JsonResponse {
             $user = $this->auth->requireUser($req);
             $record = $this->predictions->findForUser((int) $p['id'], $user['id']);
@@ -188,6 +184,27 @@ final class Application
             'catalog_records' => $this->transactions->stats()['total'],
             'ml_service' => $mlStatus,
         ]);
+    }
+
+    private function listPredictions(Request $req): JsonResponse
+    {
+        $user = $this->auth->requireUser($req);
+        $prediction = $req->query['prediction'] ?? 'all';
+        if (!in_array($prediction, ['all', 'fraud', 'authentic'], true)) {
+            throw new HttpException(422, 'prediction must be one of: all, fraud, authentic.');
+        }
+        $decision = $req->query['decision'] ?? 'all';
+        if (!in_array($decision, ['all', 'pending', 'decided'], true)) {
+            throw new HttpException(422, 'decision must be one of: all, pending, decided.');
+        }
+
+        return new JsonResponse(200, $this->predictions->paginateForUser(
+            $user['id'],
+            $req->queryInt('page', 1, 1, 100_000),
+            $req->queryInt('per_page', 10, 1, 100),
+            $prediction,
+            $decision,
+        ));
     }
 
     private function listTransactions(Request $req): JsonResponse

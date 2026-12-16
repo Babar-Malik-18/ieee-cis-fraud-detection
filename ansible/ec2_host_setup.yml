@@ -1,0 +1,109 @@
+# ---------------------------------------------------------------------------
+# ec2_host_setup.yml — prepares an Ubuntu EC2 instance over SSH:
+#   Docker Engine + Compose plugin (official Docker apt repo), repo checkout,
+#   .env from template, and `docker compose up -d --build`.
+#
+#   ansible-playbook -i ansible/inventory.ini ansible/ec2_host_setup.yml \
+#     -e repo_url=https://github.com/<user>/<repo>.git -e repo_version=main
+# (fill in the [ec2_hosts] group in inventory.ini first)
+# ---------------------------------------------------------------------------
+- name: Provision Docker host and deploy the stack on AWS EC2
+  hosts: ec2_hosts
+  become: true
+
+  vars:
+    repo_url: https://github.com/Babar-Malik-18/ieee-cis-fraud-detection.git
+    repo_version: main
+    app_dir: /opt/fraud-detection
+    app_user: "{{ ansible_user | default('ubuntu') }}"
+    # HTTPS via Caddy + Let's Encrypt; hostname defaults to <public-ip>.sslip.io
+    enable_tls: true
+    public_domain: "{{ ansible_host | replace('.', '-') }}.sslip.io"
+    acme_email: ""
+
+  tasks:
+    - name: Install prerequisites
+      ansible.builtin.apt:
+        name: [ca-certificates, curl, git, gnupg]
+        state: present
+        update_cache: true
+
+    - name: Add Docker GPG key
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: "0644"
+
+    - name: Add Docker apt repository
+      ansible.builtin.apt_repository:
+        repo: >-
+          deb [arch={{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }} signed-by=/etc/apt/keyrings/docker.asc]
+          https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable
+        filename: docker
+        state: present
+
+    - name: Install Docker Engine and Compose plugin
+      ansible.builtin.apt:
+        name: [docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin]
+        state: present
+        update_cache: true
+
+    - name: Enable and start Docker
+      ansible.builtin.systemd:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Allow the deploy user to run docker
+      ansible.builtin.user:
+        name: "{{ app_user }}"
+        groups: docker
+        append: true
+
+    - name: Check out the application repository
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ app_dir }}"
+        version: "{{ repo_version }}"
+        force: false
+      become_user: root
+
+    - name: Create .env from template when missing
+      ansible.builtin.copy:
+        src: "{{ app_dir }}/.env.example"
+        dest: "{{ app_dir }}/.env"
+        remote_src: true
+        force: false
+        mode: "0600"
+
+    - name: Configure public entry point (.env)
+      ansible.builtin.lineinfile:
+        path: "{{ app_dir }}/.env"
+        regexp: "^{{ item.key }}="
+        line: "{{ item.key }}={{ item.value }}"
+      loop: >-
+        {{ ([{'key': 'FRONTEND_PORT', 'value': '80'}]
+            + ([{'key': 'COMPOSE_FILE', 'value': 'compose.yaml:compose.tls.yaml'},
+                {'key': 'DOMAIN', 'value': public_domain},
+                {'key': 'ACME_EMAIL', 'value': acme_email},
+                {'key': 'CORS_ALLOWED_ORIGINS', 'value': 'https://' ~ public_domain}] if enable_tls else
+               [{'key': 'CORS_ALLOWED_ORIGINS', 'value': 'http://' ~ ansible_host}])) }}
+
+    - name: Build and start the stack
+      ansible.builtin.command:
+        cmd: docker compose up -d --build --wait
+        chdir: "{{ app_dir }}"
+      register: compose_up
+      changed_when: "'Started' in compose_up.stderr or 'Created' in compose_up.stderr"
+
+    - name: Verify the API health through the frontend proxy
+      ansible.builtin.command: docker exec fraud-frontend wget -qO- http://127.0.0.1/api/health
+      register: health
+      changed_when: false
+      failed_when: (health.stdout | from_json).status != 'ok'
+
+    - name: Show public URL and health
+      ansible.builtin.debug:
+        msg:
+          url: "{{ ('https://' ~ public_domain) if enable_tls else ('http://' ~ ansible_host) }}/"
+          health: "{{ health.stdout | from_json }}"

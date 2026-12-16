@@ -1,101 +1,59 @@
-# System Architecture & Component Interaction
+# Architecture notes
 
-## 1. High-Level System Architecture
+![DevOps pipeline and runtime topology](../paper/figures/fig8_devops_pipeline.png)
 
-```
-                 USER / WEB BROWSER
-                         │
-                         ▼
-             Angular 22 SPA Frontend
-               (http://localhost:4200)
-                         │
-                         │ HTTP Requests (/api/predict)
-                         ▼
-             Angular Development Proxy
-               (proxy.conf.json)
-                         │
-                         │ Reverse Proxy Forwarding
-                         ▼
-                  Flask REST API
-               (http://127.0.0.1:5000)
-                         │
-                         ▼
-             Payload Validation Layer
-              (Strip leakage, types)
-                         │
-                         ▼
-           Precomputed Transformation Layer
-             (Frequency count encoding,
-              median value imputation)
-                         │
-                         ▼
-             Trained ML Model Bundle
-               (RandomForestClassifier,
-                n_estimators=100, depth=15)
-                         │
-         ┌───────────────┴───────────────┐
-         ▼                               ▼
-    Binary Label                   Probabilities
-  (FRAUD / AUTHENTIC)          (P(Fraud) / P(Authentic))
-         │                               │
-         └───────────────┬───────────────┘
-                         ▼
-          Local Tree-Level Explainability
-          (Saabas additive decomposition
-           over 100 decision tree paths)
-                         │
-                         ▼
-            Calibrated Risk Assessment
-           (LOW / MEDIUM / HIGH / CRITICAL)
-                         │
-                         ▼
-         Actionable Prevention Recommendations
-          (Context-aware defensive rules)
-                         │
-                         ▼
-                JSON API Response
-                         │
-                         ▼
-            Angular Rich Dashboard UI
-```
-
----
-
-## 2. CI/CD & Deployment Pipeline Architecture
+## Runtime
 
 ```
-                  Git Repository (main)
-                           │
-                           ▼
-                 GitHub Actions Workflows
-                           │
-             ┌─────────────┴─────────────┐
-             ▼                           ▼
-      CI Workflow (.github/ci.yml)  Pages Workflow (.github/pages.yml)
-             │                           │
-     ├── Python 3.12 Setup       ├── Node.js 22 Setup
-     ├── pip install reqs        ├── npm ci
-     ├── Pytest Test Suite       ├── ng build --configuration production
-     ├── Pipeline Verification   ├── actions/upload-pages-artifact
-     ├── Node 22 Setup           └── actions/deploy-pages
-     ├── npm ci                          │
-     └── ng build production             ▼
-                                 GitHub Pages Deployment
-                               (STATIC ANGULAR FRONTEND)
+Browser ──HTTPS──► caddy (optional, 172.28.0.40, TLS + HSTS)
+                    │
+                    ▼
+               frontend  (172.28.0.10)  nginx + Angular 22 bundle
+                    │  /api/*  (rate limit on /api/auth/, real client IP from Caddy only)
+                    ▼
+               backend-php (172.28.0.20)  PHP 8.3 REST API + SQLite volume
+                    │  POST /predict  (private network, no published port)
+                    ▼
+               ml-service (172.28.0.30)  Flask + Gunicorn, Random Forest + Saabas + prevention engine
 ```
 
----
+All four containers share the user-defined bridge network `fraud-net` (`172.28.0.0/24`) with fixed addresses. The fixed addresses let each hop trust forwarded client IPs only from the hop in front of it:
 
-## 3. Component Boundary Clarification
+- nginx trusts `X-Forwarded-For` only from Caddy.
+- PHP trusts `X-Real-IP` only from nginx (`TRUSTED_PROXIES`).
 
-### Local Development Environment
-- **Flask Python ML Engine:** Runs locally on `http://127.0.0.1:5000`. Houses the trained scikit-learn model (`model_bundle.joblib`), executes feature transformations, computes tree-based Saabas explainability, and returns predictions.
-- **Angular Dev Server:** Runs on `http://localhost:4200`. Uses `proxy.conf.json` to proxy `/api` calls directly to the local Flask server without CORS issues.
+Login throttling therefore keys on the real client address.
 
-### GitHub Actions CI Environment
-- Executes non-interactive automated test suites for both backend and frontend.
-- Validates the model bundle, tests inference endpoints via mocked test clients, verifies directory structure, and ensures the Angular production build compiles cleanly without warnings or errors.
+## Responsibilities
 
-### GitHub Pages Production Deployment
-- **Static Frontend Only:** GitHub Pages is a static file server and does not possess a Python execution runtime or backend container.
-- **Public Demo Mode:** The deployed frontend displays a clear disclosure informing users that live ML inference requires the Flask backend. If the backend is unreachable, the UI seamlessly engages a transparent demonstration mode calibrated to the model's weights.
+| Layer | Owns | Does not own |
+|---|---|---|
+| Angular (`frontend/`) | Forms for 68 features, presets, own-data JSON/CSV parsing and batch summaries, catalog/history views, decisions UI | Any scoring logic. Every score comes from the ML service. |
+| PHP API (`backend-php/`) | Accounts and tokens, login throttling, CORS, payload validation and label stripping, catalog, prediction history (paged/filtered), decisions, statistics, persistence | Model inference |
+| ML service (`ml-service/`) | Preprocessing (frequency encoding, median imputation), Random Forest scoring, Saabas attribution, risk tiers, prevention recommendations | Users, storage |
+
+## Start-up and health
+
+`compose.yaml` chains health checks:
+
+1. `ml-service` must report `model_loaded: true`.
+2. `backend-php` then answers `/api/health`.
+3. `frontend` then serves `/nginx-health`.
+
+`docker compose up -d --build --wait` returns only after all three are healthy (about 18 s cold start locally).
+
+## Configuration
+
+All configuration comes from environment variables. See [.env.example](../.env.example).
+
+The frontend writes `env.js` at container start (`docker/30-runtime-env.sh`), so the same image works:
+
+- locally,
+- in CI,
+- on EC2 behind Caddy.
+
+## Data
+
+SQLite lives in the named volume `php-data`.
+
+On first start, the catalog is seeded from `backend-php/database/seed/transactions_catalog.csv`. That file is regenerated by `dataset/scripts/build_samples.py`.

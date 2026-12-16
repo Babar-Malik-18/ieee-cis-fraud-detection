@@ -27,6 +27,16 @@ export interface TransactionQuery {
   q?: string;
 }
 
+export type PredictionFilter = 'all' | 'fraud' | 'authentic';
+export type DecisionFilter = 'all' | 'pending' | 'decided';
+
+export interface PredictionQuery {
+  page?: number;
+  perPage?: number;
+  prediction?: PredictionFilter;
+  decision?: DecisionFilter;
+}
+
 export interface PredictionRequest {
   features?: Record<string, FeatureValue>;
   transaction_ref?: number;
@@ -69,10 +79,13 @@ export class ApiService {
     return this.http.post<{ data: PredictionRecord }>(`${this.baseUrl}/predictions`, request);
   }
 
-  predictions(limit = 50): Observable<{ data: PredictionRecord[] }> {
-    return this.http.get<{ data: PredictionRecord[] }>(`${this.baseUrl}/predictions`, {
-      params: new HttpParams().set('limit', String(limit)),
-    });
+  predictions(query: PredictionQuery = {}): Observable<Page<PredictionRecord>> {
+    const params = new HttpParams()
+      .set('page', String(query.page ?? 1))
+      .set('per_page', String(query.perPage ?? 10))
+      .set('prediction', query.prediction ?? 'all')
+      .set('decision', query.decision ?? 'all');
+    return this.http.get<Page<PredictionRecord>>(`${this.baseUrl}/predictions`, { params });
   }
 
   prediction(id: number): Observable<{ data: PredictionRecord }> {

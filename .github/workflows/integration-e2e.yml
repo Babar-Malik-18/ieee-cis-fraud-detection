@@ -1,0 +1,184 @@
+# Pipeline 3 — Combined full-stack integration & E2E quality gate.
+#
+#   e2e  ──►  publish-images  ──►  deploy-ec2
+#
+# 1. e2e:            builds every image, starts the whole platform with a single
+#                    `docker compose up`, runs the E2E suite (UI -> PHP -> ML) and the
+#                    Ansible monitoring playbook (with an idempotency check).
+# 2. publish-images: pushes semantically tagged images to GHCR (main / v* tags only).
+# 3. deploy-ec2:     redeploys on AWS EC2 over SSH (main only, when configured).
+#
+# Deployment is strictly blocked unless every E2E assertion passes (`needs:`).
+name: Integration & E2E Quality Gate
+
+on:
+  push:
+    branches: [main, develop]
+    tags: ["v*.*.*"]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  e2e:
+    name: Compose stack · E2E tests · Ansible
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python (E2E runner)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Create .env from template
+        run: cp .env.example .env
+
+      - name: Build all images
+        run: docker compose build
+
+      - name: Start full stack (single command)
+        run: |
+          start=$(date +%s)
+          docker compose up -d --wait --wait-timeout 300
+          echo "STACK_STARTUP_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+
+      - name: Record container status
+        run: |
+          mkdir -p e2e-artifacts
+          docker compose ps | tee e2e-artifacts/docker-compose-ps.txt
+          docker image ls --format 'table {{.Repository}}\t{{.Tag}}\t{{.Size}}' | grep fraud-detection | tee e2e-artifacts/images.txt
+          echo "Stack healthy after ${STACK_STARTUP_SECONDS}s" | tee -a e2e-artifacts/docker-compose-ps.txt
+
+      - name: Run end-to-end test suite
+        run: python tests/e2e/e2e_test.py --base-url http://localhost:8080 --php-url http://localhost:8000 | tee e2e-artifacts/e2e-results.txt
+
+      - name: Ansible — install & verify monitoring tools in all containers
+        run: |
+          docker build -q -t fraud-ansible ansible/ >/dev/null
+          run_playbook() {
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+              -v "$PWD/ansible:/ansible" -w /ansible fraud-ansible \
+              ansible-playbook -i inventory.ini install_monitoring.yml
+          }
+          run_playbook | tee e2e-artifacts/ansible-run1.log
+          run_playbook | tee e2e-artifacts/ansible-run2.log
+          # Idempotency: the second run must not change anything
+          if grep -E 'changed=[1-9]' e2e-artifacts/ansible-run2.log; then
+            echo "::error::install_monitoring.yml is not idempotent"; exit 1
+          fi
+
+      - name: Collect container logs on failure
+        if: failure()
+        run: docker compose logs --no-color > e2e-artifacts/compose-logs.txt || true
+
+      - name: Upload E2E evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-evidence-${{ github.sha }}
+          path: e2e-artifacts/
+          retention-days: 30
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
+
+  publish-images:
+    name: Publish versioned images (GHCR)
+    needs: e2e
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Resolve semantic version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION=$(grep -E '^APP_VERSION=' .env.example | cut -d= -f2)
+          fi
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::invalid version '$VERSION'"; exit 1; }
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/fraud-detection" >> "$GITHUB_ENV"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build images with semantic tags
+        run: docker compose build
+
+      - name: Push :<version>, :latest and :sha-<commit>
+        run: |
+          for svc in frontend backend-php ml-service; do
+            img="$IMAGE_PREFIX/$svc"
+            docker tag "$img:$APP_VERSION" "$img:latest"
+            docker tag "$img:$APP_VERSION" "$img:sha-${GITHUB_SHA::7}"
+            for tag in "$APP_VERSION" latest "sha-${GITHUB_SHA::7}"; do
+              docker push "$img:$tag"
+            done
+          done
+
+  deploy-ec2:
+    name: Deploy to AWS EC2
+    needs: [e2e, publish-images]
+    # Configure repository variable EC2_HOST and secrets EC2_SSH_KEY + EC2_KNOWN_HOSTS to enable.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.EC2_HOST != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PUBLIC_URL || format('http://{0}/', vars.EC2_HOST) }}
+
+    steps:
+      - name: Configure SSH (host key verified via EC2_KNOWN_HOSTS)
+        env:
+          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/ec2.pem && chmod 600 ~/.ssh/ec2.pem
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+
+      - name: Redeploy the tested commit
+        env:
+          EC2_HOST: ${{ vars.EC2_HOST }}
+          EC2_USER: ${{ vars.EC2_USER || 'ubuntu' }}
+        run: |
+          ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=yes "$EC2_USER@$EC2_HOST" \
+            "sudo bash /opt/fraud-detection/deploy/aws/deploy.sh '$GITHUB_SHA'"
+
+      - name: Verify public endpoint
+        env:
+          PUBLIC_URL: ${{ vars.PUBLIC_URL || format('http://{0}/', vars.EC2_HOST) }}
+        run: |
+          for _ in $(seq 1 20); do
+            if curl -fsSL "${PUBLIC_URL%/}/api/health" | tee health.json | grep -q '"status":"ok"'; then
+              cat health.json; exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::public health check failed"; exit 1

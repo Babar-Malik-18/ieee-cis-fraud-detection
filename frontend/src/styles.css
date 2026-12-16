@@ -1060,3 +1060,165 @@ button.status-pill {
   white-space: nowrap;
   border: 0;
 }
+
+/* ---- "Your own data" import + batch analysis ---------------------------- */
+.custom-panel {
+  border: 1px dashed #93c5fd;
+  background: #f8fbff;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.custom-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.custom-panel h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #0f172a;
+}
+
+.custom-textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 120px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  resize: vertical;
+}
+
+.custom-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.file-btn {
+  position: relative;
+  cursor: pointer;
+}
+
+.file-btn:focus-within {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.btn-analyze.compact {
+  width: auto;
+  padding: 9px 16px;
+  font-size: 13px;
+}
+
+.muted {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.muted.small {
+  margin: 6px 0 12px;
+}
+
+.warn-line {
+  font-size: 12px;
+  color: #9a3412;
+  margin: 2px 0;
+}
+
+.batch-card {
+  align-self: start;
+}
+
+.stat-row.compact {
+  margin-bottom: 14px;
+}
+
+.stat-row.compact .stat-value {
+  font-size: 20px;
+}
+
+.batch-table {
+  max-height: 520px;
+  overflow: auto;
+}
+
+.data-table.confusion {
+  width: auto;
+  margin-bottom: 4px;
+}
+
+.data-table.confusion th,
+.data-table.confusion td {
+  text-align: center;
+}
+
+.cm-good {
+  color: #065f46;
+  font-weight: 600;
+}
+
+.cm-bad {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+/* ---- UI polish ----------------------------------------------------------- */
+.preset-label {
+  flex-basis: 100%;
+}
+
+a.btn-preset {
+  text-decoration: none;
+  display: inline-block;
+}
+
+.highlight-group {
+  background: none;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+}
+
+.highlight-group .form-control {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.feature-item {
+  display: block;
+  line-height: 1.45;
+}
+
+.feature-item .feat-icon {
+  margin-right: 8px;
+}
+
+.empty-panel {
+  align-self: start;
+}
+
+.pager {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pager > span {
+  margin: 0 8px;
+}
+
+@media (max-width: 1024px) {
+  .header-status {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}

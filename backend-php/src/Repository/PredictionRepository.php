@@ -49,18 +49,42 @@ final class PredictionRepository
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * One page of the user's predictions, newest first.
+     *
+     * @param 'all'|'fraud'|'authentic' $prediction
+     * @param 'all'|'pending'|'decided' $decision
+     * @return array{data: list<array<string, mixed>>, meta: array{page: int, per_page: int, total: int, pages: int}}
      */
-    public function listForUser(int $userId, int $limit = 50): array
+    public function paginateForUser(int $userId, int $page, int $perPage, string $prediction = 'all', string $decision = 'all'): array
     {
+        $where = ['p.user_id = :uid'];
+        if ($prediction === 'fraud') {
+            $where[] = "p.prediction = 'FRAUD'";
+        } elseif ($prediction === 'authentic') {
+            $where[] = "p.prediction = 'AUTHENTIC'";
+        }
+        if ($decision === 'pending') {
+            $where[] = 'p.decision IS NULL';
+        } elseif ($decision === 'decided') {
+            $where[] = 'p.decision IS NOT NULL';
+        }
+        $whereSql = ' WHERE ' . implode(' AND ', $where);
+
+        $countStmt = $this->pdo->prepare('SELECT COUNT(*) FROM predictions p' . $whereSql);
+        $countStmt->bindValue(':uid', $userId, PDO::PARAM_INT);
+        $countStmt->execute();
+        $total = (int) $countStmt->fetchColumn();
+        $pages = (int) max(1, ceil($total / $perPage));
+
         $stmt = $this->pdo->prepare(
             'SELECT p.id, p.transaction_ref, p.prediction, p.fraud_probability, p.risk_level, p.decision, p.decision_note,
                     p.created_at, p.decided_at, t.transaction_id, t.is_fraud, t.amount
-             FROM predictions p LEFT JOIN transactions t ON t.id = p.transaction_ref
-             WHERE p.user_id = :uid ORDER BY p.id DESC LIMIT :limit'
+             FROM predictions p LEFT JOIN transactions t ON t.id = p.transaction_ref'
+            . $whereSql . ' ORDER BY p.id DESC LIMIT :limit OFFSET :offset'
         );
         $stmt->bindValue(':uid', $userId, PDO::PARAM_INT);
-        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
         $stmt->execute();
 
         $rows = [];
@@ -70,7 +94,10 @@ final class PredictionRepository
             }
         }
 
-        return $rows;
+        return [
+            'data' => $rows,
+            'meta' => ['page' => $page, 'per_page' => $perPage, 'total' => $total, 'pages' => $pages],
+        ];
     }
 
     /**

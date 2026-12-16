@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    actor Analyst as Fraud Analyst / User
+    participant UI as Angular 22 SPA Dashboard<br/>(6 Tabbed Feature Categories)
+    participant Proxy as API Transport<br/>(/api Proxy or HTTPS Endpoint)
+    participant API as Flask REST API<br/>(/health & /predict)
+    participant Prep as Validation & Preprocessing<br/>(Leakage Strip + Freq Enc + Medians)
+    participant ML as Random Forest & Saabas Engine<br/>(model_bundle.joblib, 100 Trees)
+    participant Prev as Risk Tier & Prevention Engine<br/>(4-Tier Stratification + Rules)
+
+    Analyst->>UI: Load Preset (Authentic / Fraud / Median) or Enter 68 Features
+    UI->>UI: Client-Side Validation & Auto-Compute log_amt = ln(1 + amt)
+    Analyst->>UI: Click "Analyze Transaction Risk"
+    UI->>Proxy: POST /predict (JSON Feature Payload)
+    Proxy->>API: Forward JSON Request
+    API->>Prep: Strip Forbidden Target Fields & Apply Frequency/Median Transforms
+    Prep->>ML: Pass 68-Dimensional Float32 Vector
+    ML-->>API: Fraud Probability P(fraud), Binary Label, & Top-8 Saabas φ_j
+    API->>Prev: Evaluate Tier (LOW/MEDIUM/HIGH/CRITICAL) + Dominant Factors
+    Prev-->>API: Contextual Preventive Countermeasures List
+    API-->>Proxy: 200 OK JSON (Prediction, Probabilities, Explanations, Recommendations)
+    Proxy-->>UI: Deliver JSON Response (or Transparent Demo Fallback if Offline)
+    UI-->>Analyst: Render Risk Badge, Probability Gauge, Saabas Cards & Prevention Protocol

@@ -1,0 +1,41 @@
+# ---------------------------------------------------------------------------
+# HTTPS overlay for public deployments (recommended on AWS EC2).
+#
+#   DOMAIN=<ip-with-dashes>.sslip.io ACME_EMAIL=you@example.com \
+#     docker compose -f compose.yaml -f compose.tls.yaml up -d --build --wait
+#
+# - Caddy terminates TLS on 443 with an automatic Let's Encrypt certificate,
+#   redirects 80 -> 443 and sets HSTS.
+# - The frontend is no longer published on the host; only Caddy is.
+# - Set CORS_ALLOWED_ORIGINS=https://$DOMAIN in .env.
+# ---------------------------------------------------------------------------
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: fraud-caddy
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN to the public hostname, e.g. 13-60-1-2.sslip.io}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/tls/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks:
+      fraud-net:
+        ipv4_address: 172.28.0.40
+
+  frontend:
+    ports: !reset []
+
+volumes:
+  caddy-data:
+    name: fraud-caddy-data
+  caddy-config:
+    name: fraud-caddy-config

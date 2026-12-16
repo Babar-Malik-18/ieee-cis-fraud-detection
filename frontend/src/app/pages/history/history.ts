@@ -2,9 +2,9 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ApiService } from '../../core/api.service';
+import { ApiService, DecisionFilter, PredictionFilter } from '../../core/api.service';
 import { apiErrorMessage } from '../../core/api-error';
-import { Decision, PredictionRecord, StatsResponse } from '../../core/models';
+import { Decision, PageMeta, PredictionRecord, StatsResponse } from '../../core/models';
 import { PredictionResult, riskBadgeClass } from '../../shared/prediction-result';
 
 /**
@@ -21,23 +21,47 @@ export class History implements OnInit {
   readonly decisions: Decision[] = ['APPROVED', 'BLOCKED', 'ESCALATED'];
   readonly riskBadgeClass = riskBadgeClass;
 
+  readonly pageSizes = [10, 25, 50];
+
   readonly items = signal<PredictionRecord[]>([]);
+  readonly meta = signal<PageMeta | null>(null);
   readonly stats = signal<StatsResponse | null>(null);
   readonly selected = signal<PredictionRecord | null>(null);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   note = '';
+  predictionFilter: PredictionFilter = 'all';
+  decisionFilter: DecisionFilter = 'all';
+  perPage = 10;
 
   ngOnInit(): void {
     this.refresh();
   }
 
   refresh(): void {
+    this.load(this.meta()?.page ?? 1);
+    this.loadStats();
+  }
+
+  applyFilters(): void {
+    this.load(1);
+  }
+
+  load(page: number): void {
     this.loading.set(true);
-    this.api.predictions().subscribe({
-      next: ({ data }) => {
+    this.error.set(null);
+    this.api
+      .predictions({ page, perPage: this.perPage, prediction: this.predictionFilter, decision: this.decisionFilter })
+      .subscribe({
+      next: ({ data, meta }) => {
+        // A deleted/filtered-out tail can leave us past the last page: step back once.
+        if (data.length === 0 && meta.total > 0 && page > meta.pages) {
+          this.load(meta.pages);
+          return;
+        }
         this.items.set(data);
+        this.meta.set(meta);
         this.loading.set(false);
       },
       error: (err: unknown) => {
@@ -45,6 +69,9 @@ export class History implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  private loadStats(): void {
     this.api.stats().subscribe({ next: (s) => this.stats.set(s), error: () => this.stats.set(null) });
   }
 
@@ -70,7 +97,7 @@ export class History implements OnInit {
         this.selected.set(data);
         this.items.update((list) => list.map((p) => (p.id === data.id ? { ...p, decision: data.decision, decided_at: data.decided_at } : p)));
         this.saving.set(false);
-        this.api.stats().subscribe({ next: (s) => this.stats.set(s) });
+        this.loadStats();
       },
       error: (err: unknown) => {
         this.error.set(apiErrorMessage(err, 'Could not save decision.'));

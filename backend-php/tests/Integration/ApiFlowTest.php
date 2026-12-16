@@ -97,6 +97,7 @@ final class ApiFlowTest extends TestCase
         // History + decision
         $history = $this->call('GET', '/api/predictions', null, $token);
         self::assertCount(2, $history->body['data'] ?? []);
+        self::assertSame(2, $history->body['meta']['total'] ?? null);
 
         $predictionId = $manual->body['data']['id'] ?? 0;
         $decided = $this->call('PATCH', "/api/predictions/{$predictionId}/decision", ['decision' => 'blocked', 'note' => 'Confirmed with issuer'], $token);
@@ -111,6 +112,34 @@ final class ApiFlowTest extends TestCase
         // Logout revokes the token
         self::assertSame(204, $this->call('POST', '/api/auth/logout', null, $token)->status);
         self::assertSame(401, $this->call('GET', '/api/predictions', null, $token)->status);
+    }
+
+    public function testPredictionHistoryIsPaginatedAndFilterable(): void
+    {
+        $token = $this->registerAndLogin('pager@example.com');
+        for ($i = 1; $i <= 7; $i++) {
+            $this->call('POST', '/api/predictions', ['features' => ['transaction_amt' => $i * 100]], $token);
+        }
+
+        $page1 = $this->call('GET', '/api/predictions', null, $token, ['per_page' => '3']);
+        self::assertSame(200, $page1->status);
+        self::assertCount(3, $page1->body['data'] ?? []);
+        self::assertSame(['page' => 1, 'per_page' => 3, 'total' => 7, 'pages' => 3], $page1->body['meta'] ?? null);
+
+        $page3 = $this->call('GET', '/api/predictions', null, $token, ['per_page' => '3', 'page' => '3']);
+        self::assertCount(1, $page3->body['data'] ?? []);
+        $ids = array_merge(
+            array_column($page1->body['data'], 'id'),
+            array_column($page3->body['data'], 'id'),
+        );
+        self::assertSame($ids, array_values(array_unique($ids)), 'pages must not overlap');
+
+        $firstId = $page1->body['data'][0]['id'] ?? 0;
+        $this->call('PATCH', "/api/predictions/{$firstId}/decision", ['decision' => 'APPROVED'], $token);
+        self::assertSame(1, $this->call('GET', '/api/predictions', null, $token, ['decision' => 'decided'])->body['meta']['total'] ?? null);
+        self::assertSame(6, $this->call('GET', '/api/predictions', null, $token, ['decision' => 'pending'])->body['meta']['total'] ?? null);
+        self::assertSame(422, $this->call('GET', '/api/predictions', null, $token, ['decision' => 'maybe'])->status);
+        self::assertSame(422, $this->call('GET', '/api/predictions', null, $token, ['prediction' => 'x'])->status);
     }
 
     public function testPredictionsRequireAuthentication(): void
@@ -142,6 +171,11 @@ final class ApiFlowTest extends TestCase
         $response = $this->app->handle($request);
         self::assertSame(400, $response->status);
         self::assertSame('http://localhost:4200', $response->headers()['Access-Control-Allow-Origin'] ?? null);
+    }
+
+    private function registerAndLogin(string $email): string
+    {
+        return (string) ($this->call('POST', '/api/auth/register', ['name' => 'Analyst', 'email' => $email, 'password' => 'password1'])->body['token'] ?? '');
     }
 
     /**

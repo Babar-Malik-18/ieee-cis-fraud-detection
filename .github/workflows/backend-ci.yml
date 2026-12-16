@@ -1,0 +1,98 @@
+# Pipeline 1 — Independent PHP backend CI.
+# Runs ONLY when backend-php/ (or this file) changes, so its result never
+# affects or is affected by the frontend pipeline (strict failure isolation).
+name: Backend CI (PHP)
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+    paths:
+      - "backend-php/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "backend-php/**"
+      - ".github/workflows/backend-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    # explicit bash => "-eo pipefail", so a failing command piped into tee still fails the step
+    shell: bash
+    working-directory: backend-php
+
+jobs:
+  php-ci:
+    name: Composer · php -l · PHPStan · PHPUnit · artifact
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo, pdo_sqlite, json, mbstring
+          coverage: pcov
+          tools: composer:v2
+
+      - name: Validate composer.json / composer.lock
+        run: composer validate --strict
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-${{ hashFiles('backend-php/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install dependencies (composer install)
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Syntax check (php -l)
+        run: |
+          find src public tests -name '*.php' -print0 \
+            | xargs -0 -n1 php -l \
+            | tee ../php-lint.log \
+            | grep -v '^No syntax errors' || true
+          ! grep -q -v '^No syntax errors' ../php-lint.log
+
+      - name: Static analysis (PHPStan)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M --error-format=github
+
+      - name: Unit + integration tests (PHPUnit)
+        run: |
+          mkdir -p build
+          vendor/bin/phpunit \
+            --log-junit build/phpunit-junit.xml \
+            --coverage-text --coverage-clover build/coverage-clover.xml \
+            --colors=never | tee build/phpunit-output.txt
+
+      - name: Build production bundle (no dev dependencies)
+        run: |
+          composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+          tar -czf build/backend-php-${{ github.sha }}.tar.gz \
+            composer.json composer.lock src public database docker vendor Dockerfile
+
+      - name: Verify Docker image builds
+        run: docker build --build-arg APP_VERSION=ci-${{ github.sha }} -t fraud-backend-php:ci .
+
+      - name: Archive build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-php-build-${{ github.sha }}
+          path: |
+            backend-php/build/
+            php-lint.log
+          retention-days: 14
