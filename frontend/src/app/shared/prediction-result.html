@@ -1,0 +1,80 @@
+@let r = result();
+<section class="card results-panel">
+  <div class="result-header" [class.result-fraud]="r.prediction === 'FRAUD'" [class.result-authentic]="r.prediction === 'AUTHENTIC'">
+    <div class="result-status-row">
+      <div class="prediction-badge">
+        <span class="badge-icon" aria-hidden="true">{{ r.prediction === 'FRAUD' ? '🚨' : '🛡️' }}</span>
+        <span class="badge-text" data-testid="prediction-label">{{ r.prediction }}</span>
+      </div>
+      <div class="risk-badge" [ngClass]="riskBadgeClass(r.risk_level)" data-testid="risk-level">RISK: {{ r.risk_level }}</div>
+    </div>
+    <p class="risk-summary-text">{{ r.risk_summary }}</p>
+    @if (groundTruth(); as truth) {
+      <p class="ground-truth" [class.truth-match]="truth === r.prediction" [class.truth-miss]="truth !== r.prediction">
+        Dataset ground truth: <strong>{{ truth }}</strong>
+        — model {{ truth === r.prediction ? 'agrees ✔' : 'disagrees ✘' }}
+      </p>
+    }
+  </div>
+
+  <div class="probability-section">
+    <h3>Model Probability Distribution</h3>
+    <div class="meter-container">
+      <div class="meter-labels">
+        <span>Fraud Probability: <strong>{{ percent(r.fraud_probability) }}</strong></span>
+        <span>Authentic: <strong>{{ percent(r.authentic_probability) }}</strong></span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill fraud-fill" [style.width]="percent(r.fraud_probability)"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="explanation-section">
+    <h3>Why did the model make this prediction?</h3>
+    <p class="section-subtext">Tree-level local feature contributions (Saabas attribution method):</p>
+    <div class="explanation-list">
+      @for (item of r.explanation; track item.feature) {
+        <div class="explanation-card">
+          <div class="exp-header">
+            <span class="exp-feature"><code>{{ item.feature }}</code></span>
+            <span class="exp-impact" [ngClass]="impactClass(item.impact)">
+              {{ item.impact === 'increases_risk' ? '▲ Increases Fraud Risk' : '▼ Decreases Risk (Protective)' }}
+            </span>
+          </div>
+          <div class="exp-details">
+            <span>Contribution: <strong>{{ item.contribution > 0 ? '+' : '' }}{{ item.contribution }}</strong></span>
+            <span>Value: <strong>{{ item.value }}</strong></span>
+          </div>
+          <div class="exp-desc">{{ item.description }}</div>
+        </div>
+      } @empty {
+        <p class="section-subtext">No single feature contributed more than 0.5 percentage points.</p>
+      }
+    </div>
+  </div>
+
+  <div class="prevention-section">
+    <div class="prevention-header">
+      <span class="novelty-tag">PROJECT NOVELTY</span>
+      <h3>Recommended Preventive Actions</h3>
+    </div>
+    <p class="section-subtext">Contextual security protocols triggered by the detected risk level and dominant factors:</p>
+    <ul class="recommendations-list">
+      @for (rec of r.recommendations; track $index) {
+        <li class="rec-item">
+          <span class="rec-bullet" aria-hidden="true">➔</span>
+          <span class="rec-text">{{ rec }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="metadata-footer">
+    <small>
+      <strong>Model:</strong> {{ r.metadata.model }} | <strong>Algorithm:</strong> {{ r.metadata.algorithm }} |
+      <strong>Evaluated Features:</strong> {{ r.metadata.total_features }}
+    </small>
+    <div class="disclaimer-note">{{ r.metadata.disclaimer }}</div>
+  </div>
+</section>

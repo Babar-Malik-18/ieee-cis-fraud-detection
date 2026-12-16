@@ -1,5 +1,16 @@
-node_modules
-dist
-.angular
+# Installed inside the image with npm ci
+node_modules/
+
+# Build output and caches
+dist/
+.angular/
+coverage/
+*.log
+
+# VCS, editor, secrets
 .git
-.vscode
+.gitignore
+.vscode/
+.idea/
+.env
+.env.*

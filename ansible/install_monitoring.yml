@@ -1,0 +1,92 @@
+# ---------------------------------------------------------------------------
+# install_monitoring.yml
+#
+# Installs and verifies a standard set of monitoring / diagnostic tools in EVERY
+# running application container in one execution:
+#   - htop       interactive process / CPU / memory monitor
+#   - net-tools  netstat / ifconfig for socket and interface diagnostics
+#   - curl       HTTP probing of health endpoints
+#
+# Idempotent: tools already present are detected first, so a second run reports
+# "changed=0". The containers have different base images (Alpine nginx, Debian
+# PHP-Apache, Debian Python), so the package manager is detected per container,
+# and only the `raw` module is used (no Python required in the containers).
+# ---------------------------------------------------------------------------
+- name: Install and verify monitoring tools in all application containers
+  hosts: app_containers
+  gather_facts: false
+
+  vars:
+    monitoring_tools:
+      - { binary: htop, package: htop }
+      - { binary: netstat, package: net-tools }
+      - { binary: curl, package: curl }
+
+  tasks:
+    - name: Detect container OS and package manager
+      ansible.builtin.raw: |
+        . /etc/os-release 2>/dev/null; echo "os=${ID:-unknown}"
+        if command -v apk >/dev/null 2>&1; then echo "pm=apk";
+        elif command -v apt-get >/dev/null 2>&1; then echo "pm=apt";
+        else echo "pm=none"; fi
+      register: pm_probe
+      changed_when: false
+
+    - name: Record package manager
+      ansible.builtin.set_fact:
+        container_os: "{{ pm_probe.stdout | regex_search('os=(\\S+)', '\\1') | first }}"
+        package_manager: "{{ pm_probe.stdout | regex_search('pm=(\\S+)', '\\1') | first }}"
+
+    - name: Fail early when no supported package manager exists
+      ansible.builtin.assert:
+        that: package_manager in ['apk', 'apt']
+        fail_msg: "{{ inventory_hostname }}: unsupported package manager ({{ package_manager }})"
+        quiet: true
+
+    # Check installed *packages* (not just binaries): Alpine ships a BusyBox
+    # `netstat` applet that is not the real net-tools package.
+    - name: Find monitoring packages that are not installed
+      ansible.builtin.raw: |
+        for pkg in {{ monitoring_tools | map(attribute='package') | join(' ') }}; do
+          if [ "{{ package_manager }}" = apk ]; then
+            apk info -e "$pkg" >/dev/null 2>&1 || echo "$pkg"
+          else
+            dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q 'install ok installed' || echo "$pkg"
+          fi
+        done
+      register: missing_probe
+      changed_when: false
+
+    - name: Work out which packages to install
+      ansible.builtin.set_fact:
+        missing_packages: "{{ missing_probe.stdout_lines | map('trim') | select | list }}"
+
+    - name: Install missing packages (Alpine / apk)
+      ansible.builtin.raw: apk add --no-cache {{ missing_packages | join(' ') }}
+      when: package_manager == 'apk' and missing_packages | length > 0
+
+    - name: Install missing packages (Debian / apt)
+      ansible.builtin.raw: >-
+        apt-get update -qq &&
+        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends {{ missing_packages | join(' ') }} &&
+        rm -rf /var/lib/apt/lists/*
+      when: package_manager == 'apt' and missing_packages | length > 0
+
+    # Each command's own exit status is checked (no pipe can mask a failure).
+    - name: Verify every tool runs
+      ansible.builtin.raw: |
+        set -e
+        out=$(htop --version 2>&1);    echo "$out" | head -n1
+        out=$(netstat --version 2>&1); echo "$out" | head -n1
+        out=$(curl --version 2>&1);    echo "$out" | head -n1
+      register: verify
+      changed_when: false
+
+    - name: Report installed tool versions
+      ansible.builtin.debug:
+        msg:
+          container: "{{ inventory_hostname }}"
+          os: "{{ container_os }}"
+          package_manager: "{{ package_manager }}"
+          installed_this_run: "{{ missing_packages }}"
+          versions: "{{ verify.stdout_lines }}"

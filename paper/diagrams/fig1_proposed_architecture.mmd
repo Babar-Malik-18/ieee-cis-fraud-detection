@@ -1,0 +1,17 @@
+flowchart TD
+    A["Incoming Payment Transaction\n(68 IEEE-CIS Raw & Engineered Features)"] --> B["Layer 1: Payload Validation & Leakage Guard\nStrip target keys (is_fraud, label); type-check & sanitize"]
+    B --> C["Layer 2: Precomputed Feature Transformation\nFrequency encoding (6 categoricals) & median imputation (68 features)"]
+    C --> D["Layer 3: Data-Driven Ensemble Classifier\nRandom Forest (100 trees, max_depth=15, class_weight=balanced)"]
+    D --> E["Probabilistic Risk Score P(fraud) ∈ [0, 1]"]
+    D --> F["Layer 4: Local Tree-Path Explainability\nSaabas Additive Decomposition: P(fraud) = Bias + Σ φ_j"]
+    E --> G{"Layer 5: Calibrated 4-Tier\nRisk Stratification"}
+    F --> H["Top Risk-Increasing & Protective Factors\n(Card History, Velocity C1–C14, Time Deltas D1–D15, Amt Ratio)"]
+    G -->|"LOW: P < 0.20"| I1["Straight-Through Processing (STP)\nFrictionless Approval + Baseline Telemetry"]
+    G -->|"MEDIUM: 0.20 ≤ P < 0.50"| I2["Passive 3-D Secure (3DS)\nCardholder Push/SMS Alert + 24h Velocity Monitoring"]
+    G -->|"HIGH: 0.50 ≤ P < 0.80"| I3["Step-Up MFA (OTP / Push)\nAddress Verification (AVS) + Email/Temporal Inspection"]
+    G -->|"CRITICAL: P ≥ 0.80"| I4["Automated Transaction Hold\nOut-of-Band Biometric/Hardware MFA + IP/Account Rate Limit + Ops Alert"]
+    H --> I2
+    H --> I3
+    H --> I4
+    I3 --> J["Investigator Alert–Feedback Loop\n(Case Review & Delayed Label Feedback for Drift Adaptation)"]
+    I4 --> J
