@@ -76,3 +76,7 @@ secrets/
 .DS_Store
 Thumbs.db
 .playwright-mcp/
+
+# compiled manuscript is committed as paper/Journal_Manuscript.pdf
+paper/main.pdf
+paper/build.log

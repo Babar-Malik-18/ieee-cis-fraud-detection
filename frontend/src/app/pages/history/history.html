@@ -131,5 +131,18 @@
         <app-prediction-result [result]="result" [groundTruth]="sel.ground_truth" />
       }
     </div>
+  } @else {
+    <section class="card empty-panel" data-testid="history-empty-detail">
+      <div class="empty-content">
+        <div class="empty-icon" aria-hidden="true">🗂️</div>
+        <h3>Review a prediction</h3>
+        <p>Choose <strong>Review →</strong> on any row to see the full model explanation and record an analyst decision.</p>
+        <div class="features-list">
+          <div class="feature-item"><span class="feat-icon" aria-hidden="true">✔</span><strong>Approve</strong> — release the transaction to straight-through processing.</div>
+          <div class="feature-item"><span class="feat-icon" aria-hidden="true">⛔</span><strong>Block</strong> — confirm fraud and stop the payment.</div>
+          <div class="feature-item"><span class="feat-icon" aria-hidden="true">⇪</span><strong>Escalate</strong> — hand the case to senior fraud operations.</div>
+        </div>
+      </div>
+    </section>
   }
 </main>

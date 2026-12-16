@@ -1168,3 +1168,57 @@ button.status-pill {
   color: #b91c1c;
   font-weight: 600;
 }
+
+/* ---- UI polish ----------------------------------------------------------- */
+.preset-label {
+  flex-basis: 100%;
+}
+
+a.btn-preset {
+  text-decoration: none;
+  display: inline-block;
+}
+
+.highlight-group {
+  background: none;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+}
+
+.highlight-group .form-control {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.feature-item {
+  display: block;
+  line-height: 1.45;
+}
+
+.feature-item .feat-icon {
+  margin-right: 8px;
+}
+
+.empty-panel {
+  align-self: start;
+}
+
+.pager {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pager > span {
+  margin: 0 8px;
+}
+
+@media (max-width: 1024px) {
+  .header-status {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
