@@ -1,0 +1,10 @@
+flowchart LR
+    P["Continuous Fraud Probability P(fraud)"] --> T1["LOW (0% – 20%)"]
+    P --> T2["MEDIUM (20% – 50%)"]
+    P --> T3["HIGH (50% – 80%)"]
+    P --> T4["CRITICAL (80% – 100%)"]
+
+    T1 --> A1["Approve via STP\nContinuous Telemetry"]
+    T2 --> A2["Passive 3DS Check\nCardholder Alert\n24h Monitoring"]
+    T3 --> A3["Step-Up OTP / Push MFA\nAVS Billing Check\nEmail & Delta Audit"]
+    T4 --> A4["Auto-Hold & Senior Ops\nBiometric/Hardware MFA\nCard Freeze / Rate Limit"]

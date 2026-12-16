@@ -55,9 +55,9 @@ It is built, tested and released by GitHub Actions, run with Docker Compose, con
 | Recall (fraud) | 80.86 % | **84.39 %** |
 | F1 | **50.80 %** | 35.91 % |
 | ROC-AUC | **0.9582** | 0.9476 |
-| PR-AUC | 0.7172 | — |
+| PR-AUC | **0.7172** | 0.6536 |
 
-Random Forest was chosen for deployment because it has the best accuracy, precision, F1 and ROC-AUC. XGBoost catches slightly more fraud (higher recall) but raises far more false alarms.
+Random Forest was chosen for deployment because it has the best accuracy, precision, F1, ROC-AUC and PR-AUC. XGBoost catches slightly more fraud (higher recall) but raises far more false alarms.
 
 **Contributions beyond the base paper:**
 
