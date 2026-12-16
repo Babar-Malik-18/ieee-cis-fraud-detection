@@ -25,7 +25,8 @@ echo "==> Deploying $(git rev-parse --short HEAD) as version ${APP_VERSION}"
 docker compose up -d --build --wait --remove-orphans
 docker image prune -f >/dev/null
 
+# COMPOSE_FILE in .env selects the TLS overlay automatically when enabled.
 docker compose ps
-curl -fsS http://127.0.0.1/api/health
+docker exec fraud-frontend wget -qO- http://127.0.0.1/api/health
 echo
 echo "==> Deployment healthy"

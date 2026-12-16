@@ -9,6 +9,10 @@ set -euxo pipefail
 REPO_URL="${REPO_URL:-https://github.com/Babar-Malik-18/ieee-cis-fraud-detection.git}"
 REPO_BRANCH="${REPO_BRANCH:-main}"
 APP_DIR=/opt/fraud-detection
+# HTTPS via the Caddy overlay (Let's Encrypt). Hostname defaults to <ip>.sslip.io.
+ENABLE_TLS="${ENABLE_TLS:-true}"
+DOMAIN="${DOMAIN:-}"
+ACME_EMAIL="${ACME_EMAIL:-}"
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
@@ -39,10 +43,22 @@ cp -n .env.example .env
 sed -i 's/^FRONTEND_PORT=.*/FRONTEND_PORT=80/' .env
 PUBLIC_IP=$(curl -s -H "X-aws-ec2-metadata-token: $(curl -s -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')" \
   http://169.254.169.254/latest/meta-data/public-ipv4 || true)
-if [ -n "$PUBLIC_IP" ]; then
-  sed -i "s#^CORS_ALLOWED_ORIGINS=.*#CORS_ALLOWED_ORIGINS=http://${PUBLIC_IP},http://localhost:8080#" .env
+if [ "$ENABLE_TLS" = "true" ] && [ -n "$PUBLIC_IP" ]; then
+  DOMAIN="${DOMAIN:-${PUBLIC_IP//./-}.sslip.io}"
+  {
+    echo "COMPOSE_FILE=compose.yaml:compose.tls.yaml"
+    echo "DOMAIN=${DOMAIN}"
+    echo "ACME_EMAIL=${ACME_EMAIL}"
+  } >> .env
+  sed -i "s#^CORS_ALLOWED_ORIGINS=.*#CORS_ALLOWED_ORIGINS=https://${DOMAIN}#" .env
+  echo "Public URL: https://${DOMAIN}/"
+elif [ -n "$PUBLIC_IP" ]; then
+  # Plain-HTTP fallback (credentials unencrypted in transit - demo use only)
+  sed -i "s#^CORS_ALLOWED_ORIGINS=.*#CORS_ALLOWED_ORIGINS=http://${PUBLIC_IP}#" .env
+  echo "Public URL: http://${PUBLIC_IP}/"
 fi
+chmod 600 .env
 
 docker compose up -d --build --wait
 docker compose ps
-curl -fsS http://127.0.0.1/api/health
+docker exec fraud-frontend wget -qO- http://127.0.0.1/api/health

@@ -151,7 +151,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: http://${{ vars.EC2_HOST }}/
+      url: ${{ vars.PUBLIC_URL || format('http://{0}/', vars.EC2_HOST) }}
 
     steps:
       - name: Configure SSH (host key verified via EC2_KNOWN_HOSTS)
@@ -173,10 +173,10 @@ jobs:
 
       - name: Verify public endpoint
         env:
-          EC2_HOST: ${{ vars.EC2_HOST }}
+          PUBLIC_URL: ${{ vars.PUBLIC_URL || format('http://{0}/', vars.EC2_HOST) }}
         run: |
           for _ in $(seq 1 20); do
-            if curl -fsS "http://$EC2_HOST/api/health" | tee health.json | grep -q '"status":"ok"'; then
+            if curl -fsSL "${PUBLIC_URL%/}/api/health" | tee health.json | grep -q '"status":"ok"'; then
               cat health.json; exit 0
             fi
             sleep 6
