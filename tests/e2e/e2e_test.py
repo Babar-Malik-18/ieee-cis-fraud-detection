@@ -183,6 +183,10 @@ def main() -> int:
     check("decision recorded", decided.status == 200 and decided.json()["data"]["decision"] == "BLOCKED", decided.raw[:300])
     stats = request("GET", f"{api}/stats", token=token).json()
     check("stats reflect submissions", stats.get("predictions", {}).get("total") == 3 and stats["predictions"]["decided"] == 1, stats)
+    page2 = request("GET", f"{api}/predictions?per_page=2&page=2", token=token).json()
+    check("history is paginated", len(page2.get("data", [])) == 1 and page2.get("meta", {}).get("pages") == 2, page2.get("meta"))
+    pending = request("GET", f"{api}/predictions?decision=pending", token=token).json()
+    check("history filters by decision", pending.get("meta", {}).get("total") == 2, pending.get("meta"))
 
     print("\n[8] Logout")
     check("logout 204", request("POST", f"{api}/auth/logout", token=token).status == 204)

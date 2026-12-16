@@ -21,6 +21,31 @@
       <button type="button" class="btn-secondary" (click)="refresh()" [disabled]="loading()">↻ Refresh</button>
     </div>
 
+    <form class="filters-bar" (ngSubmit)="applyFilters()">
+      <div class="form-group">
+        <label for="prediction-filter">Model prediction</label>
+        <select id="prediction-filter" class="form-control" name="prediction" [(ngModel)]="predictionFilter" (ngModelChange)="applyFilters()">
+          <option value="all">All predictions</option>
+          <option value="fraud">Fraud only</option>
+          <option value="authentic">Authentic only</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="decision-filter">Analyst decision</label>
+        <select id="decision-filter" class="form-control" name="decision" [(ngModel)]="decisionFilter" (ngModelChange)="applyFilters()">
+          <option value="all">Any status</option>
+          <option value="pending">Pending review</option>
+          <option value="decided">Decided</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="page-size">Rows per page</label>
+        <select id="page-size" class="form-control" name="perPage" [(ngModel)]="perPage" (ngModelChange)="applyFilters()">
+          @for (size of pageSizes; track size) { <option [ngValue]="size">{{ size }}</option> }
+        </select>
+      </div>
+    </form>
+
     <div class="table-wrap">
       <table class="data-table" data-testid="history-table">
         <thead>
@@ -61,7 +86,7 @@
                 @if (loading()) {
                   Loading…
                 } @else {
-                  No predictions yet — <a routerLink="/analyze">analyze a transaction</a> or open one from the <a routerLink="/transactions">catalog</a>.
+                  No predictions match — <a routerLink="/analyze">analyze a transaction</a> or open one from the <a routerLink="/transactions">catalog</a>.
                 }
               </td>
             </tr>
@@ -69,6 +94,16 @@
         </tbody>
       </table>
     </div>
+
+    @if (meta(); as m) {
+      <div class="pager" data-testid="history-pager">
+        <button type="button" class="btn-secondary" [disabled]="m.page <= 1 || loading()" (click)="load(1)" aria-label="First page">«</button>
+        <button type="button" class="btn-secondary" [disabled]="m.page <= 1 || loading()" (click)="load(m.page - 1)">← Previous</button>
+        <span>Page {{ m.page }} of {{ m.pages }} · {{ m.total }} predictions</span>
+        <button type="button" class="btn-secondary" [disabled]="m.page >= m.pages || loading()" (click)="load(m.page + 1)">Next →</button>
+        <button type="button" class="btn-secondary" [disabled]="m.page >= m.pages || loading()" (click)="load(m.pages)" aria-label="Last page">»</button>
+      </div>
+    }
   </section>
 
   @if (selected(); as sel) {

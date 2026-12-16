@@ -8,10 +8,76 @@
     <div class="presets-bar">
       <span class="preset-label">Quick Test Presets:</span>
       <button type="button" class="btn-preset" [class.active]="activePreset() === 'authentic'" (click)="loadPreset('authentic')">🛡️ Authentic Sample</button>
+      <button type="button" class="btn-preset" [class.active]="activePreset() === 'custom'" (click)="loadPreset('custom')" data-testid="preset-custom">📥 Your Own Data</button>
       <button type="button" class="btn-preset" [class.active]="activePreset() === 'fraud'" (click)="loadPreset('fraud')">🚨 High-Risk Fraud Sample</button>
       <button type="button" class="btn-preset" [class.active]="activePreset() === 'default'" (click)="loadPreset('default')">⚖️ Baseline Medians</button>
       <a class="btn-preset" routerLink="/transactions">📂 Pick from dataset catalog</a>
     </div>
+
+    @if (activePreset() === 'custom') {
+      <section class="custom-panel" aria-labelledby="custom-heading" data-testid="custom-panel">
+        <div class="custom-panel-head">
+          <h3 id="custom-heading">Test your own transactions</h3>
+          <button type="button" class="link-btn" (click)="downloadTemplate()">⬇ Download CSV template</button>
+        </div>
+        <p class="section-desc">
+          Paste a JSON object / array, or CSV with a header row, using the feature names from the template (case-insensitive).
+          Missing features use the training medians. Add an <code>is_fraud</code> column (0/1) to measure accuracy against your labels — it is never
+          sent to the model. One row loads into the form; several rows can be analysed together (max {{ maxRows }}).
+        </p>
+        <label for="custom-data" class="form-label">Transaction data</label>
+        <textarea id="custom-data" class="form-control custom-textarea" rows="6" [(ngModel)]="customText" name="customText"
+          spellcheck="false" placeholder='{"transaction_amt": 799.99, "product_cd": "C", "card4": "visa", "device_type": "mobile"}'></textarea>
+        <div class="custom-actions">
+          <label class="btn-secondary file-btn">
+            📄 Upload .csv / .json
+            <input type="file" accept=".csv,.json,.txt,text/csv,application/json" (change)="onCustomFile($event)" class="sr-only">
+          </label>
+          <button type="button" class="btn-secondary" (click)="parseCustom()" [disabled]="!customText.trim()" data-testid="custom-parse">Check data</button>
+          @if (customParsed() || customText) {
+            <button type="button" class="link-btn" (click)="clearCustom()">Clear</button>
+          }
+          @if (customFileName(); as name) { <span class="muted">Loaded {{ name }}</span> }
+        </div>
+
+        @if (customError(); as message) {
+          <div class="error-banner" role="alert">⚠️ {{ message }}</div>
+        }
+
+        @if (customParsed(); as parsed) {
+          <div class="info-banner" data-testid="custom-summary">
+            <strong>{{ parsed.rows.length }}</strong> row(s) read from {{ parsed.format | uppercase }}@if (parsed.truncated) { (first {{ maxRows }} only)}.
+            @if (parsed.unknownColumns.length) {
+              Ignored columns: <code>{{ parsed.unknownColumns.slice(0, 8).join(', ') }}</code>@if (parsed.unknownColumns.length > 8) { …}.
+            }
+            @if (parsed.rows.length === 1) {
+              Loaded into the form below — {{ 68 - parsed.rows[0].defaulted.length }} of 68 features supplied.
+            }
+          </div>
+          @for (w of parsed.warnings.slice(0, 5); track w) {
+            <div class="warn-line">⚠ {{ w }}</div>
+          }
+
+          @if (parsed.rows.length > 1) {
+            <div class="custom-actions">
+              @if (batchRunning()) {
+                <button type="button" class="btn-analyze compact" disabled><span class="spinner"></span> Analysing {{ batchDone() }} / {{ parsed.rows.length }}…</button>
+                <button type="button" class="btn-secondary" (click)="cancelBatch()">Stop</button>
+              } @else {
+                <button type="button" class="btn-analyze compact" (click)="analyzeAll()" data-testid="custom-analyze-all">
+                  🔎 Analyse all {{ parsed.rows.length }} rows
+                </button>
+              }
+              <span class="muted">or open a single row in the form from the results table.</span>
+            </div>
+          }
+        }
+      </section>
+    }
+
+    @if (customRowIndex(); as idx) {
+      <div class="info-banner">Editing imported row <strong>#{{ idx }}</strong>. Adjust any field, then analyze.</div>
+    }
 
     @if (catalogRef(); as ref) {
       <div class="info-banner">Loaded catalog record <strong>#{{ ref }}</strong> from the research dataset. Edit any field, then analyze.</div>
@@ -214,7 +280,80 @@
     </form>
   </section>
 
-  @if (record(); as rec) {
+  @if (batchResults().length) {
+    <section class="card batch-card" data-testid="batch-results" aria-live="polite">
+      <div class="card-header">
+        <h2>Batch analysis</h2>
+        <p class="section-desc">Each row was scored by the ML service through the PHP API and saved to your <a routerLink="/history">History</a>.</p>
+      </div>
+      @let s = batchSummary();
+      <div class="stat-row compact">
+        <div class="stat-card"><span class="stat-value">{{ s.analysed }}</span><span class="stat-label">Analysed</span></div>
+        <div class="stat-card"><span class="stat-value">{{ s.flagged }}</span><span class="stat-label">Flagged fraud</span></div>
+        <div class="stat-card"><span class="stat-value">{{ s.meanProbability * 100 | number: '1.1-1' }}%</span><span class="stat-label">Mean P(fraud)</span></div>
+        @if (s.labelled) {
+          <div class="stat-card"><span class="stat-value">{{ (s.correct / s.labelled) * 100 | number: '1.0-1' }}%</span><span class="stat-label">Accuracy on {{ s.labelled }} labelled</span></div>
+        }
+        @if (s.failed) {
+          <div class="stat-card"><span class="stat-value">{{ s.failed }}</span><span class="stat-label">Failed</span></div>
+        }
+      </div>
+
+      @if (s.labelled && !batchRunning()) {
+        <table class="data-table confusion" aria-label="Confusion matrix against your labels">
+          <thead><tr><th scope="col"></th><th scope="col">Predicted fraud</th><th scope="col">Predicted authentic</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Actual fraud</th><td class="cm-good">{{ s.tp }} TP</td><td class="cm-bad">{{ s.fn }} FN</td></tr>
+            <tr><th scope="row">Actual authentic</th><td class="cm-bad">{{ s.fp }} FP</td><td class="cm-good">{{ s.tn }} TN</td></tr>
+          </tbody>
+        </table>
+        <p class="muted small">
+          Precision {{ s.tp + s.fp ? ((s.tp / (s.tp + s.fp)) * 100 | number: '1.0-1') + '%' : 'n/a' }} ·
+          Recall {{ s.tp + s.fn ? ((s.tp / (s.tp + s.fn)) * 100 | number: '1.0-1') + '%' : 'n/a' }}
+        </p>
+      }
+
+      <div class="table-wrap batch-table">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Row</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Prediction</th>
+              <th scope="col">P(fraud)</th>
+              <th scope="col">Risk</th>
+              <th scope="col">Label</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of batchResults(); track r.row.index) {
+              <tr>
+                <td>{{ r.row.index }}@if (r.row.reference) { <span class="muted"> · {{ r.row.reference }}</span> }</td>
+                <td>${{ r.row.features['transaction_amt'] }}</td>
+                @if (r.error) {
+                  <td colspan="3" class="cm-bad">{{ r.error }}</td>
+                } @else if (r.prediction) {
+                  <td><span class="pill" [class.pill-fraud]="r.prediction === 'FRAUD'" [class.pill-ok]="r.prediction === 'AUTHENTIC'">{{ r.prediction }}</span></td>
+                  <td>{{ (r.probability ?? 0) * 100 | number: '1.1-1' }}%</td>
+                  <td><span class="risk-badge small" [ngClass]="riskBadgeClass(r.riskLevel ?? '')">{{ r.riskLevel }}</span></td>
+                } @else {
+                  <td colspan="3" class="muted">waiting…</td>
+                }
+                <td>
+                  @if (r.row.label === null) { — } @else {
+                    {{ r.row.label ? 'FRAUD' : 'AUTHENTIC' }}
+                    @if (r.prediction) { {{ (r.prediction === 'FRAUD') === (r.row.label === 1) ? '✔' : '✘' }} }
+                  }
+                </td>
+                <td><button type="button" class="link-btn" (click)="loadCustomRow(r.row)">Open in form</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  } @else if (record(); as rec) {
     <div class="result-column">
       <div class="saved-banner">✔ Result saved as prediction <strong>#{{ rec.id }}</strong>. <a routerLink="/history">Review &amp; decide in History →</a></div>
       @if (rec.result; as result) {
