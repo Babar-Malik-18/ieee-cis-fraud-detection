@@ -59,6 +59,22 @@ It is built, tested and released by GitHub Actions, run with Docker Compose, con
 
 Random Forest was chosen for deployment because it has the best accuracy, precision, F1, ROC-AUC and PR-AUC. XGBoost catches slightly more fraud (higher recall) but raises far more false alarms.
 
+**Notebooks: baseline vs. novelty on the same Random Forest.** Both are executed and saved with their outputs.
+
+| Notebook | What it does |
+|---|---|
+| [notebooks/01_baseline_reproduction.ipynb](notebooks/01_baseline_reproduction.ipynb) | Trains the Random Forest from `dataset/raw/` (80/20 stratified split, seed 42), blocks at P ≥ 0.50, and compares with Darwish et al. It reproduces the deployed `model_bundle.joblib` exactly. |
+| [notebooks/02_proposed_framework.ipynb](notebooks/02_proposed_framework.ipynb) | Loads the same model and adds Saabas explanations, the four risk tiers and alert ranking. |
+
+| Hard-block decision | Darwish et al. (IEEE-CIS, Table 11) | Notebook 1: block at P ≥ 0.50 | Notebook 2: hold at P ≥ 0.80 |
+|---|---|---|---|
+| Accuracy | 93.60 % | 94.52 % | **97.98 %** |
+| Precision | **87.50 %** | 37.03 % | 81.10 % |
+| Recall | **82.00 %** | 80.86 % | 55.12 % |
+| F1 | **84.70 %** | 50.80 % | 65.63 % |
+
+With the tiers, frauds that meet at least one control rise from 80.86 % to 96.23 %, legitimate transactions hard-blocked fall from 5,683 to 531, and legitimate transactions with no added check fall from 95.01 % to 72.25 %. The raw data in `dataset/raw/` is not in the repository (see the Kaggle link in the manuscript).
+
 **Contributions beyond the base paper:**
 
 - **Explanations.** Saabas tree-path attribution over all 100 trees gives an exact per-transaction breakdown: P(fraud) = bias + Σ φⱼ.

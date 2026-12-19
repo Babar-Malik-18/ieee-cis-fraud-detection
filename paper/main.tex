@@ -339,7 +339,7 @@ Tables~\ref{tab5}--\ref{tab6} and Fig.~\ref{fig7} show four effects of replacing
 
 \subsection{Three-Stage Summary: Reported, Reproduced and Extended Results}\label{sec4_stages}
 
-Table~\ref{tab_stages} and Fig.~\ref{fig9} put the three stages of this study side by side. Stage~1 is what Darwish et al. \cite{darwish2025} report. Stage~2 is our reproduction on the local machine: the class-balanced Random Forest (production bundle) scoring all 118,108 test transactions, with every transaction at $P \ge 0.50$ hard-blocked. Stage~3 adds our extension to the same model: Saabas explanations, the four risk tiers and the alert ranking. The classifier and its scores do not change between Stages~2 and~3, so ROC-AUC stays at 0.9582; what changes is the decision taken for each score. To compare like with like, accuracy, precision, recall and F1 in Stages~2 and~3 are computed for the hard-block decision (a block at $P \ge 0.50$ in Stage~2, an automatic hold in \texttt{CRITICAL}, $P \ge 0.80$, in Stage~3).
+Table~\ref{tab_stages} and Fig.~\ref{fig9} put the three stages of this study side by side. Stage~1 is what Darwish et al. \cite{darwish2025} report. Stage~2 is our reproduction on the local machine (Notebook~1, \texttt{notebooks/01\_\allowbreak{}baseline\_\allowbreak{}reproduction.ipynb}): it retrains the class-balanced Random Forest from the cleaned data with the same split and hyperparameters, scores all 118,108 test transactions and hard-blocks every transaction at $P \ge 0.50$. The retrained forest reproduces the deployed model bundle exactly; the largest difference in predicted probability over the test set is $4.4 \times 10^{-16}$. Stage~3 (Notebook~2, \texttt{notebooks/02\_\allowbreak{}proposed\_\allowbreak{}framework.ipynb}) loads the forest trained in Notebook~1 and adds our extension: Saabas explanations, the four risk tiers and the alert ranking. Over 500 test transactions, the Saabas bias plus contributions equals the predicted probability to within $5.6 \times 10^{-16}$. All Stage~2 and Stage~3 values below are printed by the two notebooks. The classifier and its scores do not change between Stages~2 and~3, so ROC-AUC stays at 0.9582; what changes is the decision taken for each score. To compare like with like, accuracy, precision, recall and F1 in Stages~2 and~3 are computed for the hard-block decision (a block at $P \ge 0.50$ in Stage~2, an automatic hold in \texttt{CRITICAL}, $P \ge 0.80$, in Stage~3).
 
 \begin{table}[h]
 \caption{Results in three stages: as reported by Darwish et al. \cite{darwish2025} (Stage 1), reproduced on our machine with a single $P \ge 0.50$ block (Stage 2), and after adding Saabas explanations and the four-tier prevention engine to the same model (Stage 3). Stages 2 and 3 use the IEEE-CIS test set ($N = 118{,}108$, 3.50\% fraud); accuracy, precision, recall and F1 refer to the hard-block decision.}\label{tab_stages}
@@ -347,9 +347,9 @@ Table~\ref{tab_stages} and Fig.~\ref{fig9} put the three stages of this study si
 \setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep\fill}>{\raggedright\arraybackslash}p{0.25\textwidth}ccccc@{}}
 \toprule%
- & \multicolumn{3}{c}{Stage 1: Darwish et al.} & Stage 2: & Stage 3: \\
+ & \multicolumn{3}{c}{Stage 1: Darwish et al.} & Stage 2 & Stage 3 \\
 \cmidrule{2-4}
-Metric & RF (T7) & ABC (T7) & T11 & reproduced & with tiers \\
+Metric & RF (T7) & ABC (T7) & T11 & Notebook 1 & Notebook 2 \\
 \midrule
 Accuracy (\%) & 88.00 & 95.00 & 93.60 & 94.52\footnotemark[1] & \textbf{97.98} \\
 Precision (\%) & 85.00 & 92.00 & 87.50 & 37.03 & \textbf{81.10} \\
@@ -469,7 +469,7 @@ The author thanks the IEEE Computational Intelligence Society and Vesta Corporat
 \item \textbf{Ethics approval and consent to participate:} Not applicable. All experiments used publicly available, anonymized benchmark transaction records.
 \item \textbf{Consent for publication:} Not applicable.
 \item \textbf{Data availability:} The IEEE-CIS Fraud Detection dataset is publicly accessible via Kaggle (\url{https://www.kaggle.com/competitions/ieee-fraud-detection}) and the preprocessed feature repository (\texttt{Kshitijbhatt1998/ieee-fraud-detection-pipeline-features}).
-\item \textbf{Code availability:} The project repository holds the complete source code: the Angular dashboard, PHP REST API, Flask ML service, model serialization scripts, Dockerfiles, \texttt{compose.yaml}, GitHub Actions workflows, Ansible playbooks, AWS deployment scripts, end-to-end tests and evaluation artifacts (\url{https://github.com/Babar-Malik-18/ieee-cis-fraud-detection}).
+\item \textbf{Code availability:} The project repository holds the complete source code: the Angular dashboard, PHP REST API, Flask ML service, model serialization scripts, Dockerfiles, \texttt{compose.yaml}, GitHub Actions workflows, Ansible playbooks, AWS deployment scripts, end-to-end tests, evaluation artifacts and two executed notebooks that reproduce the baseline (\texttt{01\_\allowbreak{}baseline\_\allowbreak{}reproduction.ipynb}) and the proposed framework (\texttt{02\_\allowbreak{}proposed\_\allowbreak{}framework.ipynb}) (\url{https://github.com/Babar-Malik-18/ieee-cis-fraud-detection}).
 \item \textbf{Author contribution:} B.M. conceptualized the study, executed data preprocessing, model training, explainability and prevention-layer engineering, full-stack web implementation, empirical evaluation, visualization, and manuscript preparation.
 \end{itemize}
 
