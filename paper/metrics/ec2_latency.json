@@ -1,0 +1,22 @@
+{
+  "target": "https://fraudsense-ai.duckdns.org",
+  "measured_from": "the EC2 instance itself, through its public HTTPS endpoint (Caddy TLS -> nginx -> PHP -> ML -> SQLite)",
+  "instance": "AWS EC2 t3.micro (2 vCPU, 908.6 MiB usable memory, 2 GiB swap), ap-southeast-2, Ubuntu 26.04.1 LTS",
+  "requests": 50,
+  "path": "nginx /api -> PHP 8.3 API -> Flask ML (68 features, 100-tree RF + Saabas) -> SQLite write",
+  "mean_ms": 127.11,
+  "p50_ms": 111.09,
+  "p95_ms": 184.16,
+  "max_ms": 702.57,
+  "measured_at": "2026-12-19T19:36:03Z",
+  "memory_mib": {
+    "fraud-ml-service": 190.6,
+    "fraud-backend-php": 17.7,
+    "fraud-frontend": 4.973,
+    "fraud-caddy": 19.44,
+    "containers_total": 232.7,
+    "host_used": 567,
+    "host_available": 340,
+    "swap_used": 384
+  }
+}
