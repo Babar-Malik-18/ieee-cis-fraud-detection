@@ -73,6 +73,9 @@ else
   fi
 fi
 echo "PREBUILT_IMAGES=${PREBUILT_IMAGES}" >> .env
+# .env is created by root after the chown above; give it to the login user so
+# `docker compose` works over SSH without sudo (still readable only by its owner).
+chown ubuntu:ubuntu .env
 chmod 600 .env
 
 if [ "$PREBUILT_IMAGES" = "true" ]; then

@@ -1,0 +1,31 @@
+AWS EC2 deployment evidence (captured 2026-12-19 19:36 UTC)
+Instance: fraud-detection-capstone, t3.micro, ap-southeast-2b, Ubuntu 26.04.1 LTS, 3/3 status checks passed
+Public URL: https://fraudsense-ai.duckdns.org  (Let's Encrypt certificate via Caddy; HTTP -> HTTPS 308; HSTS max-age=31536000)
+Security group: 22/tcp from the administrator's /32 only; 80/tcp and 443/tcp from 0.0.0.0/0; PHP (8000) and ML (5000) not exposed
+
+$ docker compose ps
+NAME                IMAGE                               SERVICE       STATUS                    PORTS
+fraud-backend-php   fraud-detection/backend-php:1.0.0   backend-php   Up 34 seconds (healthy)   127.0.0.1:8000->80/tcp
+fraud-caddy         caddy:2-alpine                      caddy         Up 28 seconds (healthy)   0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp
+fraud-frontend      fraud-detection/frontend:1.0.0      frontend      Up 29 minutes (healthy)   80/tcp
+fraud-ml-service    fraud-detection/ml-service:1.0.0    ml-service    Up 29 minutes (healthy)   5000/tcp
+
+$ python3 tests/e2e/latency_benchmark.py --base-url https://fraudsense-ai.duckdns.org -n 50   (run on the instance)
+mean 127.11 ms, p50 111.09 ms, p95 184.16 ms, max 702.57 ms
+
+$ docker stats --no-stream
+fraud-caddy        19.44MiB / 908.6MiB
+fraud-backend-php  17.7MiB  / 908.6MiB
+fraud-frontend     4.973MiB / 908.6MiB
+fraud-ml-service   190.6MiB / 908.6MiB
+
+$ free -m
+       total  used  free  shared  buff/cache  available
+Mem:     908   567    73       5         390        340
+Swap:   2047   384  1663
+
+From a client PC in Pakistan (python tests/e2e/latency_benchmark.py --base-url https://52-64-237-137.sslip.io -n 50):
+mean 696.26 ms, p50 690.75 ms, p95 729.83 ms; TCP connect about 0.20 s and TLS handshake about 0.41 s per new connection.
+
+$ curl https://fraudsense-ai.duckdns.org/api/health
+{"status":"ok","service":"IEEE-CIS Fraud Detection PHP API","version":"1.0.0","php_version":"8.3.38","database":"ok","catalog_records":240,"ml_service":{"status":"ok","model_loaded":true,"model_type":"RandomForestClassifier","features_count":68}}

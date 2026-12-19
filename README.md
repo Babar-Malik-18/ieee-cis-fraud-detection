@@ -215,6 +215,17 @@ The idempotency proof is in two saved logs:
 
 ## 7. AWS EC2 deployment
 
+**Live:** https://fraudsense-ai.duckdns.org (EC2 `t3.micro`, ap-southeast-2, Ubuntu 26.04.1 LTS, Let's Encrypt HTTPS). The instance is temporary and will be terminated after grading. Evidence: [docs/evidence/ec2-deployment.txt](docs/evidence/ec2-deployment.txt) and [docs/screenshots/aws/](docs/screenshots/aws/).
+
+| Measured on EC2 (2026-12-19) | Value |
+|---|---|
+| Scoring latency on the instance over HTTPS (50 requests) | mean 127.1 ms, median 111.1 ms, p95 184.2 ms |
+| Scoring latency from a client in Pakistan | mean 696.3 ms (about 0.6 s of it is network round trips to Sydney) |
+| Memory (4 containers) | 232.7 MiB of 908.6 MiB; ML service 190.6 MiB |
+| Containers | frontend, backend-php, ml-service, caddy: all healthy |
+
+![EC2 instance and security group](docs/screenshots/aws/01-ec2-instance-and-security-group.png)
+
 **Security Group (least privilege):**
 
 | Port | Source | Purpose |
@@ -242,7 +253,7 @@ If no hostname can be determined, it stops rather than falling back to plain HTT
 
 **Small instances (t3.micro, 1 GiB RAM).** By default (`PREBUILT_IMAGES=true`) the instance does not build images. [deploy/aws/pull-images.sh](deploy/aws/pull-images.sh) pulls the images the gate published to GHCR and tags them with the names `compose.yaml` expects, then the stack starts with `docker compose up --no-build`. The instance therefore runs the same images that passed the E2E tests. The running stack used about 455 MiB in local measurement (ML service 411 MiB), and user data adds 2 GiB of swap. Set `PREBUILT_IMAGES=false` at the top of the user data to build on the instance instead (t3.small or larger).
 
-**Without the AWS CLI** the same instance can be launched from the EC2 console: Ubuntu Server 24.04 LTS, `t3.micro`, a new ED25519 key pair, a Security Group with the three rules above (SSH source "My IP"), 20 GiB gp3, *Metadata version: V2 only*, and the contents of `deploy/aws/user-data.sh` pasted into *User data*.
+**Without the AWS CLI** the same instance can be launched from the EC2 console (this is how the live instance was made): Ubuntu Server 24.04 or 26.04 LTS, `t3.micro`, a new ED25519 key pair, a Security Group with the three rules above (SSH source "My IP"), 20 GiB gp3, *Metadata version: V2 only*, and the contents of `deploy/aws/user-data.sh` pasted into *User data*.
 
 **2. Continuous deployment.** Set these in the GitHub repository settings:
 
@@ -255,13 +266,24 @@ If no hostname can be determined, it stops rather than falling back to plain HTT
 
 Every push to `main` that passes the gate runs [deploy/aws/deploy.sh](deploy/aws/deploy.sh) `<sha>` on the instance and then checks the public `/api/health` endpoint.
 
-**3. Proof checklist.** Capture these once deployed:
+**3. Own hostname (free).** The live instance uses a DuckDNS name instead of `<ip>.sslip.io`. Point the DuckDNS name at the instance's public IP, then on the instance:
 
-- [ ] EC2 instance details and the Security Group inbound rules (screenshot)
-- [ ] The app on its public `https://` URL (screenshot)
-- [ ] `curl https://<host>/api/health` output
-- [ ] Latency: `python tests/e2e/latency_benchmark.py --base-url https://<host> --out paper/metrics/ec2_latency.json`
-- [ ] A green `deploy-ec2` job
+```bash
+cd /opt/fraud-detection
+sed -i 's/^DOMAIN=.*/DOMAIN=<name>.duckdns.org/' .env
+sed -i 's#^CORS_ALLOWED_ORIGINS=.*#CORS_ALLOWED_ORIGINS=https://<name>.duckdns.org#' .env
+docker compose up -d --no-build --wait
+```
+
+Caddy obtains a new certificate on start. If the instance is stopped and started, its public IP changes: update the DuckDNS record.
+
+**4. Proof checklist.**
+
+- [x] EC2 instance details and the Security Group inbound rules (screenshot)
+- [x] The app on its public `https://` URL (screenshot)
+- [x] `curl https://<host>/api/health` output
+- [x] Latency and memory on the instance: [paper/metrics/ec2_latency.json](paper/metrics/ec2_latency.json)
+- [ ] A green `deploy-ec2` job (needs the repository variables and secrets above)
 
 ## 8. Repository layout
 
