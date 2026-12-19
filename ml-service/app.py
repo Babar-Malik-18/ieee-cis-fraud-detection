@@ -223,8 +223,13 @@ def predict():
         raw_val = data.get(feat, None)
 
         if raw_val is None or raw_val == "":
-            # Impute missing with median
-            val = float(medians.get(feat, 0.0))
+            if feat in categorical_columns:
+                # The leakage-free training pipeline encodes a missing category as frequency 0
+                # (dataset/scripts/prepare_model.py), so the service must do the same.
+                val = 0.0
+            else:
+                # Impute a missing numeric value with the training median
+                val = float(medians.get(feat, 0.0))
         elif feat in categorical_columns:
             # Categorical feature: convert string category to frequency encoding count
             str_val = str(raw_val).strip()
@@ -238,8 +243,8 @@ def predict():
                 elif str_val.lower() in cat_dict:
                     val = float(cat_dict[str_val.lower()])
                 else:
-                    # Unseen category fallback: use missing frequency or median
-                    val = float(cat_dict.get("missing", medians.get(feat, 1.0)))
+                    # Unseen category: it never occurred in training, so its frequency is 0 (as in training)
+                    val = 0.0
         else:
             # Numeric feature: parse as float
             try:
