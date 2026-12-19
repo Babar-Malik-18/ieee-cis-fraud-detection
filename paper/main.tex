@@ -31,7 +31,7 @@
 
 \affil*[1]{\orgname{Air University}, \orgaddress{\city{Islamabad}, \country{Pakistan}}}
 
-\abstract{Online payment and card-not-present (CNP) fraud detection remains challenging due to severe class imbalance, opaque black-box ensemble scoring, and the lack of actionable mitigation guidance beyond binary classification. Building upon the imbalanced financial forensics methodology of Darwish et al. (2025) and the realistic multi-layer Fraud Detection System (FDS) control architecture of Dal Pozzolo et al. (2018), this study develops and empirically evaluates an end-to-end explainable fraud detection and prevention framework on the 590,540-record IEEE-CIS Fraud Detection benchmark (3.50\% natural fraud prevalence). After leakage-safe feature sanitization, six-column categorical frequency encoding, and median imputation across 68 predictors, two tree ensembles—Random Forest and XGBoost—were benchmarked on a stratified 80/20 split ($N_{\text{test}} = 118{,}108$). Random Forest was selected for production deployment, achieving 94.52\% accuracy (95.67\% in notebook training), 80.86\% recall, 95.82\% ROC-AUC, and 0.7172 PR-AUC, outperforming XGBoost in overall accuracy (89.46\%), F1-score (50.80\% vs. 35.91\%), and discrimination. To eliminate black-box opacity, exact Saabas tree-path attribution decomposes every prediction additively, confirming card historical fraud rate ($0.2233$), transaction velocity counters (\texttt{C5}, \texttt{C13}, \texttt{C1}, \texttt{C14}), and inter-transaction time deltas (\texttt{D3}, \texttt{D2}) as dominant risk factors aligned with prior literature. Finally, integrating a calibrated four-tier risk stratification and actionable prevention layer raises tiered fraud interception from 80.86\% to 96.23\% (capturing 635 additional gray-zone frauds) while reducing hard-block legitimate false positives by 90.66\% (from 4.99\% to 0.47\%) and sustaining 99.0\% investigator alert precision at $k=500$ with 41.44~ms in-process inference latency. The framework is delivered as a reproducible three-service system (Angular dashboard, PHP~8.3 REST API and Flask ML microservice) built by path-filtered GitHub Actions pipelines behind a 38-check end-to-end quality gate, orchestrated with Docker Compose, configured idempotently with Ansible and deployed to AWS EC2, serving complete scoring requests through the containerized stack in 143~ms on average (168~ms at the 95th percentile).}
+\abstract{Online payment and card-not-present (CNP) fraud detection remains challenging due to severe class imbalance, opaque black-box ensemble scoring, and the lack of actionable mitigation guidance beyond binary classification. Building upon the imbalanced financial forensics methodology of Darwish et al. (2025) and the realistic multi-layer Fraud Detection System (FDS) control architecture of Dal Pozzolo et al. (2018), this study develops and empirically evaluates an end-to-end explainable fraud detection and prevention framework on the 590,540-record IEEE-CIS Fraud Detection benchmark (3.50\% natural fraud prevalence). After leakage-safe feature sanitization, six-column categorical frequency encoding, and median imputation across 68 predictors, two tree ensembles—Random Forest and XGBoost—were benchmarked on a stratified 80/20 split ($N_{\text{test}} = 118{,}108$). Random Forest was selected for production deployment, achieving 94.52\% accuracy (95.67\% in notebook training), 80.86\% recall, 95.82\% ROC-AUC, and 0.7172 PR-AUC, outperforming XGBoost in overall accuracy (89.46\%), F1-score (50.80\% vs. 35.91\%), and discrimination. To eliminate black-box opacity, exact Saabas tree-path attribution decomposes every prediction additively, confirming card historical fraud rate ($0.2233$), transaction velocity counters (\texttt{C5}, \texttt{C13}, \texttt{C1}, \texttt{C14}), and inter-transaction time deltas (\texttt{D3}, \texttt{D2}) as dominant risk factors aligned with prior literature. Finally, integrating a calibrated four-tier risk stratification and actionable prevention layer raises tiered fraud interception from 80.86\% to 96.23\% (capturing 635 additional gray-zone frauds) while reducing hard-block legitimate false positives by 90.66\% (from 4.99\% to 0.47\%) and sustaining 99.0\% investigator alert precision at $k=500$ with 41.44~ms in-process inference latency. The framework is delivered as a reproducible three-service system (Angular dashboard, PHP~8.3 REST API and Flask ML microservice) built by path-filtered GitHub Actions pipelines behind a 38-check end-to-end quality gate, orchestrated with Docker Compose, configured idempotently with Ansible and scripted for deployment to AWS EC2; the containerized stack serves complete scoring requests in 143~ms on average (168~ms at the 95th percentile) in local measurements.}
 
 \keywords{Financial fraud detection, Imbalanced classification, Random Forest, Local explainability, Multi-layer fraud prevention, IEEE-CIS dataset, DevOps, Reproducibility}
 
@@ -53,7 +53,7 @@ To address these gaps, this study extends the imbalanced forensic foundation of 
     \item \textbf{Large-Scale Replication and Ensemble Benchmarking:} We reproduce and evaluate a leakage-safe preprocessing and training pipeline on all 590,540 IEEE-CIS transactions (68 predictors, 118,108 held-out test records), comparing balanced Random Forest and cost-weighted XGBoost against the reference baselines reported by Darwish et al. \cite{darwish2025}.
     \item \textbf{Local Tree-Path Explainability and Factor Grounding:} We implement exact Saabas additive feature attribution \cite{saabas2014} across all 100 decision trees without external approximation overhead, empirically isolating the dominant global and local risk factors and validating them against peer-reviewed card-aggregation and behavioral-profiling literature \cite{whitrow2009,bahnsen2016,vanvlasselaer2015}.
     \item \textbf{Calibrated Multi-Layer Prevention Engine:} Grounded in the multi-layer FDS architecture of Dal Pozzolo et al. \cite{dalpozzolo2018}, we introduce a five-layer real-time pipeline featuring a four-tier risk stratification policy (\texttt{LOW}, \texttt{MEDIUM}, \texttt{HIGH}, \texttt{CRITICAL}) paired with factor-aware countermeasures (straight-through processing, passive 3-D Secure, step-up multi-factor authentication, velocity rate limiting, and automated holds). We quantify its impact \textit{before} and \textit{after} prevention-layer deployment, as well as investigator alert precision ($P_k$) and card precision ($CP_k$).
-    \item \textbf{Reproducible DevOps Delivery of a Decision-Support Platform:} We realize the framework as a three-service containerized system---an Angular~22 analyst dashboard, a PHP~8.3 REST API providing authentication, a labelled dataset catalog, paginated prediction history and analyst decisions, and a Flask ML microservice performing inference in 41.44~ms---delivered through decoupled, path-filtered CI pipelines, an end-to-end quality gate that blocks deployment, Docker Compose orchestration, idempotent Ansible configuration and AWS EC2 hosting (Section~\ref{sec_devops}).
+    \item \textbf{Reproducible DevOps Delivery of a Decision-Support Platform:} We realize the framework as a three-service containerized system---an Angular~22 analyst dashboard, a PHP~8.3 REST API providing authentication, a labelled dataset catalog, paginated prediction history and analyst decisions, and a Flask ML microservice performing inference in 41.44~ms---delivered through decoupled, path-filtered CI pipelines, an end-to-end quality gate that blocks deployment, Docker Compose orchestration, idempotent Ansible configuration and scripted AWS EC2 provisioning and deployment (Section~\ref{sec_devops}).
 \end{enumerate}
 
 The remainder of this paper is organized as follows. Section~\ref{sec2} reviews related work on imbalanced fraud detection, realistic FDS layering, and explainable tree ensembles. Section~\ref{sec3} details the dataset, preprocessing pipeline, model architectures, Saabas explainability formulation, multi-layer prevention engine, and web platform workflow. Section~\ref{sec4} presents and discusses empirical results comparing the reference study, local ensemble models, dominant risk factors, and before-versus-after prevention-layer performance. Section~\ref{sec_devops} describes the system architecture, DevOps pipeline and reproducibility of the deployed platform. Finally, Section~\ref{sec5} concludes the paper and outlines future research directions.
@@ -70,7 +70,7 @@ Feature engineering and explainability studies reinforce the importance of behav
 
 \begin{table}[h]
 \caption{Summary of representative fraud detection and prevention literature compared with the proposed framework.}\label{tab1}
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}p{2.6cm}p{3.0cm}p{3.4cm}p{3.2cm}@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
 \toprule%
 Study & Core Methodology & Key Strengths & Limitation Addressed Here \\
 \midrule
@@ -101,9 +101,9 @@ To guarantee leakage-free generalization, the preprocessing pipeline executed fo
 
 \begin{table}[h]
 \caption{Summary of the six categorical features frequency-encoded across the 590,540-record IEEE-CIS dataset.}\label{tab2}
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcll@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrr>{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
 \toprule%
-Categorical Column & Unique Categories & Missing / Null Count & Dominant Categories (Count) \\
+Categorical Column & Unique & Missing & Dominant Categories (Count) \\
 \midrule
 \texttt{product\_cd} & 5 & 0 & \texttt{W} (439,670), \texttt{C} (68,519), \texttt{R} (37,699) \\
 \texttt{card4} & 4 & 1,577 & \texttt{visa} (384,767), \texttt{mastercard} (189,217), \texttt{amex} (8,328) \\
@@ -216,16 +216,16 @@ On our full 118,108-record held-out IEEE-CIS test set at natural 3.50\% fraud pr
 
 \begin{table}[h]
 \caption{Benchmark comparison between Darwish et al. (2025) \cite{darwish2025} and local ensemble models evaluated on the IEEE-CIS held-out test set ($N = 118{,}108$, 3.50\% fraud).}\label{tab3}
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}>{\raggedright\arraybackslash}p{0.25\textwidth}cccccc@{}}
 \toprule%
-Model / Benchmark Source & Acc. (\%) & Prec. (\%) & Rec. (\%) & F1 (\%) & ROC-AUC & Latency (ms) \\
+Model / Benchmark Source & Acc. (\%) & Prec. (\%) & Rec. (\%) & F1 (\%) & ROC-AUC & Lat. (ms) \\
 \midrule
 Darwish et al. \cite{darwish2025} Random Forest (Table 7) & 88.00 & 85.00 & 86.00 & 85.50 & 0.8900 & 150.0 \\
 Darwish et al. \cite{darwish2025} Deep Neural Network (Table 7) & 90.00 & 88.00 & 87.50 & 87.70 & 0.9200 & 250.0 \\
 Darwish et al. \cite{darwish2025} ABC-Hybrid System (Table 7) & 95.00 & 92.00 & 93.50 & 92.70 & 0.9700 & 120.0 \\
 Darwish et al. \cite{darwish2025} IEEE-CIS Real Data (Table 11) & 93.60 & 87.50 & 82.00 & 84.70 & N/R\footnotemark[1] & N/R\footnotemark[1] \\
 \midrule
-Local XGBoost (\texttt{scale\_pos\_weight}=27.58) & 89.46 & 22.81 & \textbf{84.39} & 35.91 & 0.9476 & 0.0015\footnotemark[2] \\
+Local XGBoost (\texttt{scale\_\allowbreak{}pos\_\allowbreak{}weight}=27.58) & 89.46 & 22.81 & \textbf{84.39} & 35.91 & 0.9476 & 0.0015\footnotemark[2] \\
 Proposed Random Forest (Colab Notebook) & \textbf{95.67} & 43.30 & 76.48 & \textbf{55.29} & 0.9560 & --- \\
 \textbf{Proposed Random Forest (Production Bundle)} & 94.52 & 37.03 & 80.86 & 50.80 & \textbf{0.9582} & \textbf{41.44}\footnotemark[3] \\
 \botrule
@@ -269,15 +269,15 @@ Global feature importance analysis and local Saabas decompositions reveal clear,
 
 \begin{table}[h]
 \caption{Top global fraud risk factor groups in the Random Forest model, empirical Gini importance, supporting peer-reviewed literature, and triggered preventive controls.}\label{tab4}
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}p{2.9cm}cp{4.4cm}p{3.4cm}@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
 \toprule%
-Factor / Feature Group & Top Importance & Supporting Literature Basis & Triggered Prevention Control \\
+Factor / Feature Group & Gini Importance & Supporting Literature Basis & Triggered Prevention Control \\
 \midrule
-\texttt{card1\_historical\_fraud\_rate} & 0.2233 & Van Vlasselaer et al. \cite{vanvlasselaer2015} (network/card history risk propagation); Dal Pozzolo et al. \cite{dalpozzolo2018} & Temporary card restriction, dispute cross-check, biometric MFA \\
+\texttt{card1\_\allowbreak{}historical\_\allowbreak{}fraud\_\allowbreak{}rate} & 0.2233 & Van Vlasselaer et al. \cite{vanvlasselaer2015} (network/card history risk propagation); Dal Pozzolo et al. \cite{dalpozzolo2018} & Temporary card restriction, dispute cross-check, biometric MFA \\
 Velocity counters (\texttt{C5}, \texttt{C13}, \texttt{C1}, \texttt{C14}, \texttt{C4}, \texttt{C2}, \texttt{C8}) & 0.0204--0.0454 & Whitrow et al. \cite{whitrow2009} (transaction frequency aggregation); Darwish et al. \cite{darwish2025} (\texttt{CC\_Frequency}) & IP/account velocity rate limiting to block automated card testing \\
 Time deltas (\texttt{D3}, \texttt{D2}, \texttt{D5}, \texttt{D1}) & 0.0173--0.0391 & Bahnsen et al. \cite{bahnsen2016} (periodic inter-transaction elapsed timing) & Temporal anomaly inspection and step-up OTP verification \\
-\texttt{recipient\_email\_domain} & 0.0278 & Darwish et al. \cite{darwish2025} (digital identity \& recipient history); Razaque et al. \cite{razaque2022} & Email domain age check, registration audit, phone outreach \\
-\texttt{card1\_txn\_count}, \texttt{card1\_avg\_amt}, \texttt{log\_amt}, \texttt{amt\_vs\_card\_avg\_ratio} & 0.0156--0.0254 & Bahnsen et al. \cite{bahnsen2016} (amount-deviation ratios); Darwish et al. \cite{darwish2025} (\texttt{Amount of Transaction}, 0.35) & Step-up MFA, AVS billing check, manual proof-of-funds review \\
+\texttt{recipient\_\allowbreak{}email\_\allowbreak{}domain} & 0.0278 & Darwish et al. \cite{darwish2025} (digital identity \& recipient history); Razaque et al. \cite{razaque2022} & Email domain age check, registration audit, phone outreach \\
+\texttt{card1\_\allowbreak{}txn\_\allowbreak{}count}, \texttt{card1\_\allowbreak{}avg\_\allowbreak{}amt}, \texttt{log\_\allowbreak{}amt}, \texttt{amt\_\allowbreak{}vs\_\allowbreak{}card\_\allowbreak{}avg\_\allowbreak{}ratio} & 0.0156--0.0254 & Bahnsen et al. \cite{bahnsen2016} (amount-deviation ratios); Darwish et al. \cite{darwish2025} (\texttt{Amount of Transaction}, 0.35) & Step-up MFA, AVS billing check, manual proof-of-funds review \\
 \botrule
 \end{tabular*}
 \end{table}
@@ -290,9 +290,9 @@ Table~\ref{tab5} details the empirical distribution of all 118,108 test transact
 
 \begin{table}[h]
 \caption{Empirical distribution of the 118,108 IEEE-CIS test transactions across the calibrated four-tier prevention engine.}\label{tab5}
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}>{\raggedright\arraybackslash}p{0.13\textwidth}rrrrr>{\raggedright\arraybackslash}p{0.18\textwidth}@{}}
 \toprule%
-Risk Tier ($P$ Range) & Total Txns & Traffic (\%) & Frauds & Legit & Tier Precision (\%) & Automated Prevention Policy \\
+Risk Tier ($P$ Range) & Txns & Traffic (\%) & Frauds & Legit & Tier Prec. (\%) & Automated Prevention Policy \\
 \midrule
 \texttt{LOW} ($< 0.20$) & 82,498 & 69.85 & 156 & 82,342 & 0.19 & Straight-Through Processing (STP) \\
 \texttt{MEDIUM} ($0.20$--$0.50$) & 26,585 & 22.51 & 635 & 25,950 & 2.39 & Passive 3DS + Push/SMS Alert + 24h Monitor \\
@@ -306,7 +306,7 @@ Risk Tier ($P$ Range) & Total Txns & Traffic (\%) & Frauds & Legit & Tier Precis
 
 \begin{table}[h]
 \caption{Operational comparison before (single binary threshold $P \ge 0.50$) versus after adding the multi-layer prevention framework on $N=118{,}108$ test transactions.}\label{tab6}
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}@{}}
 \toprule%
 Operational Evaluation Metric & Before Prevention (Binary $P \ge 0.50$) & After Multi-Layer Prevention Engine \\
 \midrule
@@ -346,7 +346,7 @@ The research model is only useful to investigators if it can be rebuilt, verifie
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig8_devops_pipeline.png}
-\caption{(a) Decoupled continuous-integration pipelines feeding a single end-to-end quality gate that must pass before container images are published and the EC2 host is updated. (b) Runtime topology on AWS EC2: four containers on a user-defined bridge network with fixed addresses, TLS termination at the edge, an internal-only ML service and Ansible configuration through the Docker connection plugin.}\label{fig8}
+\caption{(a) Decoupled continuous-integration pipelines feeding a single end-to-end quality gate that must pass before container images are published and the EC2 host is updated. (b) Target runtime topology on AWS EC2: four containers on a user-defined bridge network with fixed addresses, TLS termination at the edge, an internal-only ML service and Ansible configuration through the Docker connection plugin.}\label{fig8}
 \end{figure}
 
 \subsection{Service Decomposition and Containerization}\label{sec_devops_containers}
@@ -359,8 +359,8 @@ The monorepo separates the system into three independently built services (Table
 \toprule%
 Service & Runtime & Address & Image & Memory & Exposure \\
 \midrule
-\texttt{frontend} & nginx 1.29, Angular 22 & .0.10 & 93.3~MB & 12~MiB & port 80 \\
-\texttt{backend-php} & PHP 8.3, Apache & .0.20 & 747~MB & 29~MiB & loopback only \\
+\texttt{frontend} & nginx 1.29, Angular 22 & .0.10 & 94.3~MB & 12~MiB & port 80 \\
+\texttt{backend-php} & PHP 8.3, Apache & .0.20 & 713~MB & 29~MiB & loopback only \\
 \texttt{ml-service} & Flask, Gunicorn & .0.30 & 729~MB & 465~MiB & internal only \\
 \texttt{caddy} (opt.) & Caddy 2, Let's Encrypt & .0.40 & --- & --- & 80/443 \\
 \botrule
@@ -394,10 +394,10 @@ Metric & Measured value \\
 End-to-end scoring latency (nginx $\rightarrow$ PHP $\rightarrow$ ML $\rightarrow$ SQLite) & mean 142.7~ms; p50 137.8~ms; p95 168.0~ms; max 246.2~ms \\
 In-process inference, Saabas attribution and prevention mapping & 41.44~ms per transaction \\
 Cold start until all health checks pass & 20.6~s \\
-Automated tests & PHPUnit 36; Vitest 25; pytest 13; end-to-end 38 \\
+Automated tests & PHPUnit 36; Vitest 26; pytest 13; end-to-end 38 \\
 Static analysis & PHPStan level 6 and angular-eslint: 0 errors \\
 Ansible idempotency (3 container hosts) & run 1: \texttt{changed=1} per host; run 2: \texttt{changed=0} \\
-Container images (frontend / PHP / ML) & 93.3~MB / 747~MB / 729~MB \\
+Container images (frontend / PHP / ML) & 94.3~MB / 713~MB / 729~MB \\
 \botrule
 \end{tabular*}
 \end{table}
