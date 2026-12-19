@@ -1,24 +1,32 @@
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Review queue</p>
+    <h1>History &amp; decisions</h1>
+    <p class="lede">Every prediction you run is stored by the PHP API. Open one to read the explanation and approve, block or escalate it.</p>
+  </div>
+</header>
+
 @if (stats(); as s) {
   <div class="stat-row">
-    <div class="stat-card"><span class="stat-value">{{ s.predictions.total }}</span><span class="stat-label">Predictions run</span></div>
-    <div class="stat-card"><span class="stat-value">{{ s.predictions.fraud_predicted }}</span><span class="stat-label">Flagged as fraud</span></div>
-    <div class="stat-card"><span class="stat-value">{{ s.predictions.decided }}</span><span class="stat-label">Decisions recorded</span></div>
-    <div class="stat-card"><span class="stat-value">{{ s.catalog.total }}</span><span class="stat-label">Catalog records ({{ s.catalog.fraud }} fraud)</span></div>
+    <div class="stat-card"><span class="stat-label">Predictions run</span><span class="stat-value">{{ s.predictions.total }}</span></div>
+    <div class="stat-card stat-danger"><span class="stat-label">Flagged as fraud</span><span class="stat-value">{{ s.predictions.fraud_predicted }}</span></div>
+    <div class="stat-card"><span class="stat-label">Decisions recorded</span><span class="stat-value">{{ s.predictions.decided }}</span></div>
+    <div class="stat-card"><span class="stat-label">Catalog records ({{ s.catalog.fraud }} fraud)</span><span class="stat-value">{{ s.catalog.total }}</span></div>
   </div>
 }
 
 @if (error(); as message) {
-  <div class="error-banner" role="alert">⚠️ {{ message }}</div>
+  <div class="error-banner" role="alert"><app-icon name="alert" [size]="16" />{{ message }}</div>
 }
 
-<main class="dashboard-grid">
+<div class="dashboard-grid history-grid">
   <section class="card page-card">
     <div class="card-header header-with-action">
       <div>
-        <h2>My Prediction History</h2>
-        <p class="section-desc">Every result you submit is stored by the PHP API. Select one to review it and record a decision.</p>
+        <h2>My predictions</h2>
+        <p class="section-desc">Filter the queue, then choose Review on a row.</p>
       </div>
-      <button type="button" class="btn-secondary" (click)="refresh()" [disabled]="loading()">↻ Refresh</button>
+      <button type="button" class="btn-secondary" (click)="refresh()" [disabled]="loading()"><app-icon name="refresh" [size]="15" />Refresh</button>
     </div>
 
     <form class="filters-bar" (ngSubmit)="applyFilters()">
@@ -47,14 +55,12 @@
     </form>
 
     <div class="table-wrap">
-      <table class="data-table" data-testid="history-table">
+      <table class="data-table compact stack" data-testid="history-table">
         <thead>
           <tr>
             <th scope="col">#</th>
-            <th scope="col">When</th>
-            <th scope="col">Source</th>
-            <th scope="col">Prediction</th>
-            <th scope="col">P(fraud)</th>
+            <th scope="col">When · source</th>
+            <th scope="col">Prediction · P(fraud)</th>
             <th scope="col">Risk</th>
             <th scope="col">Decision</th>
             <th scope="col"><span class="sr-only">Actions</span></th>
@@ -63,26 +69,24 @@
         <tbody>
           @for (item of items(); track item.id) {
             <tr [class.row-selected]="selected()?.id === item.id">
-              <td>{{ item.id }}</td>
-              <td>{{ item.created_at | date: 'short' }}</td>
-              <td>
-                @if (item.transaction_id) {
-                  catalog <code>{{ item.transaction_id }}</code>
-                } @else {
-                  manual input
-                }
+              <td class="num" data-label="#">{{ item.id }}</td>
+              <td data-label="When · source">
+                <span class="cell-main num">{{ item.created_at | date: 'MMM d, HH:mm' }}</span>
+                <span class="cell-sub">
+                  @if (item.transaction_id) { catalog {{ item.transaction_id }} } @else { manual input }
+                </span>
               </td>
-              <td>
+              <td data-label="Prediction">
                 <span class="pill" [class.pill-fraud]="item.prediction === 'FRAUD'" [class.pill-ok]="item.prediction === 'AUTHENTIC'">{{ item.prediction }}</span>
+                <span class="cell-sub num">{{ item.fraud_probability * 100 | number: '1.1-1' }}% fraud</span>
               </td>
-              <td>{{ item.fraud_probability * 100 | number: '1.1-1' }}%</td>
-              <td><span class="risk-badge small" [ngClass]="riskBadgeClass(item.risk_level)">{{ item.risk_level }}</span></td>
-              <td>{{ item.decision ?? 'pending' }}</td>
-              <td><button type="button" class="link-btn" (click)="open(item)">Review →</button></td>
+              <td data-label="Risk"><span class="risk-badge small" [ngClass]="riskBadgeClass(item.risk_level)">{{ item.risk_level }}</span></td>
+              <td data-label="Decision"><span class="decision-tag" [attr.data-state]="item.decision ?? 'PENDING'">{{ item.decision ?? 'pending' }}</span></td>
+              <td class="cell-action"><button type="button" class="link-btn" (click)="open(item)">Review →</button></td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="8" class="empty-row">
+              <td colspan="6" class="empty-row">
                 @if (loading()) {
                   Loading…
                 } @else {
@@ -97,11 +101,11 @@
 
     @if (meta(); as m) {
       <div class="pager" data-testid="history-pager">
-        <button type="button" class="btn-secondary" [disabled]="m.page <= 1 || loading()" (click)="load(1)" aria-label="First page">«</button>
-        <button type="button" class="btn-secondary" [disabled]="m.page <= 1 || loading()" (click)="load(m.page - 1)">← Previous</button>
+        <button type="button" class="btn-secondary btn-icon" [disabled]="m.page <= 1 || loading()" (click)="load(1)" aria-label="First page"><app-icon name="chevronsLeft" [size]="16" /></button>
+        <button type="button" class="btn-secondary" [disabled]="m.page <= 1 || loading()" (click)="load(m.page - 1)"><app-icon name="arrowLeft" [size]="15" />Previous</button>
         <span>Page {{ m.page }} of {{ m.pages }} · {{ m.total }} predictions</span>
-        <button type="button" class="btn-secondary" [disabled]="m.page >= m.pages || loading()" (click)="load(m.page + 1)">Next →</button>
-        <button type="button" class="btn-secondary" [disabled]="m.page >= m.pages || loading()" (click)="load(m.pages)" aria-label="Last page">»</button>
+        <button type="button" class="btn-secondary" [disabled]="m.page >= m.pages || loading()" (click)="load(m.page + 1)">Next<app-icon name="arrowRight" [size]="15" /></button>
+        <button type="button" class="btn-secondary btn-icon" [disabled]="m.page >= m.pages || loading()" (click)="load(m.pages)" aria-label="Last page"><app-icon name="chevronsRight" [size]="16" /></button>
       </div>
     }
   </section>
@@ -122,7 +126,8 @@
         <div class="decision-buttons">
           @for (d of decisions; track d) {
             <button type="button" class="btn-decision" [class.active]="sel.decision === d" [attr.data-decision]="d" [disabled]="saving()" (click)="decide(d)">
-              {{ d === 'APPROVED' ? '✔ Approve' : d === 'BLOCKED' ? '⛔ Block' : '⇪ Escalate' }}
+              <app-icon [name]="d === 'APPROVED' ? 'check' : d === 'BLOCKED' ? 'ban' : 'escalate'" [size]="16" />
+              {{ d === 'APPROVED' ? 'Approve' : d === 'BLOCKED' ? 'Block' : 'Escalate' }}
             </button>
           }
         </div>
@@ -134,15 +139,15 @@
   } @else {
     <section class="card empty-panel" data-testid="history-empty-detail">
       <div class="empty-content">
-        <div class="empty-icon" aria-hidden="true">🗂️</div>
+        <span class="empty-icon" aria-hidden="true"><app-icon name="clock" [size]="26" /></span>
         <h3>Review a prediction</h3>
         <p>Choose <strong>Review →</strong> on any row to see the full model explanation and record an analyst decision.</p>
-        <div class="features-list">
-          <div class="feature-item"><span class="feat-icon" aria-hidden="true">✔</span><strong>Approve</strong> — release the transaction to straight-through processing.</div>
-          <div class="feature-item"><span class="feat-icon" aria-hidden="true">⛔</span><strong>Block</strong> — confirm fraud and stop the payment.</div>
-          <div class="feature-item"><span class="feat-icon" aria-hidden="true">⇪</span><strong>Escalate</strong> — hand the case to senior fraud operations.</div>
-        </div>
+        <ul class="decision-guide">
+          <li data-state="APPROVED"><app-icon name="check" [size]="16" /><div><strong>Approve</strong><span>Release the transaction to straight-through processing.</span></div></li>
+          <li data-state="BLOCKED"><app-icon name="ban" [size]="16" /><div><strong>Block</strong><span>Confirm fraud and stop the payment.</span></div></li>
+          <li data-state="ESCALATED"><app-icon name="escalate" [size]="16" /><div><strong>Escalate</strong><span>Hand the case to senior fraud operations.</span></div></li>
+        </ul>
       </div>
     </section>
   }
-</main>
+</div>

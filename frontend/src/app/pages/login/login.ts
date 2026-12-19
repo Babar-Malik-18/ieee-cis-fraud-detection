@@ -5,13 +5,14 @@ import { Observable } from 'rxjs';
 import { apiErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { AuthResponse } from '../../core/models';
+import { Icon } from '../../shared/icon';
 
 /**
  * Analyst sign-in / registration against the PHP API.
  */
 @Component({
   selector: 'app-login',
-  imports: [FormsModule],
+  imports: [FormsModule, Icon],
   templateUrl: './login.html',
 })
 export class Login {

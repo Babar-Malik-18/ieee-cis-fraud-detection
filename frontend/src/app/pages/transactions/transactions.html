@@ -1,11 +1,12 @@
-<section class="card page-card">
-  <div class="card-header">
-    <h2>Transaction Catalog</h2>
-    <p class="section-desc">
-      Real records from the IEEE-CIS research dataset, served by the PHP API. Open a record to send it to the fraud model and compare the
-      prediction with the ground-truth label.
-    </p>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Research data</p>
+    <h1>Dataset catalog</h1>
+    <p class="lede">Real IEEE-CIS records served by the PHP API. Open one to run the model and compare its verdict with the ground-truth label.</p>
   </div>
+</header>
+
+<section class="card page-card">
 
   <form class="filters-bar" (ngSubmit)="applyFilters()">
     <div class="form-group">
@@ -20,15 +21,15 @@
       <label for="search">Transaction ID starts with</label>
       <input id="search" class="form-control" name="q" [(ngModel)]="search" placeholder="e.g. 3010" inputmode="numeric">
     </div>
-    <button type="submit" class="btn-secondary">Search</button>
+    <button type="submit" class="btn-secondary"><app-icon name="search" [size]="15" />Search</button>
   </form>
 
   @if (error(); as message) {
-    <div class="error-banner" role="alert">⚠️ {{ message }}</div>
+    <div class="error-banner" role="alert"><app-icon name="alert" [size]="16" />{{ message }}</div>
   }
 
   <div class="table-wrap">
-    <table class="data-table" data-testid="transactions-table">
+    <table class="data-table stack" data-testid="transactions-table">
       <thead>
         <tr>
           <th scope="col">Transaction ID</th>
@@ -44,14 +45,14 @@
       <tbody>
         @for (row of rows(); track row.id) {
           <tr>
-            <td><code>{{ row.transaction_id }}</code></td>
-            <td>{{ row.amount | currency: 'USD' }}</td>
-            <td>{{ row.product_cd ?? '—' }}</td>
-            <td>{{ row.card4 ?? '—' }} / {{ row.card6 ?? '—' }}</td>
-            <td>{{ row.purchaser_email_domain ?? '—' }}</td>
-            <td>{{ row.device_type ?? '—' }}</td>
-            <td><span class="pill" [class.pill-fraud]="row.label === 'FRAUD'" [class.pill-ok]="row.label === 'AUTHENTIC'">{{ row.label }}</span></td>
-            <td><a class="link-btn" [routerLink]="['/transactions', row.id]">Open →</a></td>
+            <td data-label="Transaction"><code>{{ row.transaction_id }}</code></td>
+            <td class="num" data-label="Amount">{{ row.amount | currency: 'USD' }}</td>
+            <td data-label="Product">{{ row.product_cd ?? '—' }}</td>
+            <td data-label="Card">{{ row.card4 ?? '—' }} / {{ row.card6 ?? '—' }}</td>
+            <td data-label="Email domain">{{ row.purchaser_email_domain ?? '—' }}</td>
+            <td data-label="Device">{{ row.device_type ?? '—' }}</td>
+            <td data-label="Label"><span class="pill" [class.pill-fraud]="row.label === 'FRAUD'" [class.pill-ok]="row.label === 'AUTHENTIC'">{{ row.label }}</span></td>
+            <td class="cell-action"><a class="link-btn" [routerLink]="['/transactions', row.id]">Open →</a></td>
           </tr>
         } @empty {
           <tr>
@@ -64,8 +65,8 @@
 
   @let m = meta();
   <div class="pager">
-    <button type="button" class="btn-secondary" [disabled]="m.page <= 1 || loading()" (click)="load(m.page - 1)">← Previous</button>
+    <button type="button" class="btn-secondary" [disabled]="m.page <= 1 || loading()" (click)="load(m.page - 1)"><app-icon name="arrowLeft" [size]="15" />Previous</button>
     <span>Page {{ m.page }} of {{ m.pages }} · {{ m.total }} records</span>
-    <button type="button" class="btn-secondary" [disabled]="m.page >= m.pages || loading()" (click)="load(m.page + 1)">Next →</button>
+    <button type="button" class="btn-secondary" [disabled]="m.page >= m.pages || loading()" (click)="load(m.page + 1)">Next<app-icon name="arrowRight" [size]="15" /></button>
   </div>
 </section>

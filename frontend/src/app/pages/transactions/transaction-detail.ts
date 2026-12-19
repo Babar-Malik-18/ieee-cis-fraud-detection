@@ -5,13 +5,14 @@ import { ApiService } from '../../core/api.service';
 import { apiErrorMessage } from '../../core/api-error';
 import { PredictionRecord, TransactionDetail as TransactionDetailModel } from '../../core/models';
 import { PredictionResult } from '../../shared/prediction-result';
+import { Icon } from '../../shared/icon';
 
 /**
  * One catalog record: all 68 features plus a one-click "run the model" action.
  */
 @Component({
   selector: 'app-transaction-detail',
-  imports: [RouterLink, CurrencyPipe, PredictionResult],
+  imports: [RouterLink, CurrencyPipe, PredictionResult, Icon],
   templateUrl: './transaction-detail.html',
 })
 export class TransactionDetail implements OnInit {
