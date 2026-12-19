@@ -62,7 +62,7 @@ Random Forest was chosen for deployment because it has the best accuracy, precis
 **Contributions beyond the base paper:**
 
 - **Explanations.** Saabas tree-path attribution over all 100 trees gives an exact per-transaction breakdown: P(fraud) = bias + Σ φⱼ.
-- **Risk tiers and actions.** Each transaction gets a LOW / MEDIUM / HIGH / CRITICAL tier, and the tier plus the dominant factors choose the prevention action. In tests this raised fraud interception from 80.86 % to 96.23 % and cut hard-block false positives by 90.66 %.
+- **Risk tiers and actions.** Each transaction gets a LOW / MEDIUM / HIGH / CRITICAL tier, and the tier plus the dominant factors choose the prevention action. On the test set, the share of frauds that meet at least one control rose from 80.86 % to 96.23 %, and hard blocks of legitimate transactions fell by 90.66 %. How many of those frauds the controls would actually stop was not measured.
 - **Speed.** Scoring, explanation and prevention mapping take 41.44 ms per transaction inside the ML service.
 - **Deployment.** The model is shipped as a reproducible three-service system, covered in the rest of this README and in the manuscript section *System Architecture, DevOps Pipeline & Reproducibility*.
 
