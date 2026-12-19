@@ -473,7 +473,7 @@ Container images (frontend / PHP / ML) & 94.3~MB / 713~MB / 729~MB \\
 \end{tabular*}
 \end{table}
 
-The complete system can be reproduced from a clean checkout with three commands: \texttt{cp .env.example .env}, \texttt{docker compose up -d --build --wait}, and \texttt{python tests/e2e/e2e\_test.py}. Dependencies are pinned at every layer (\texttt{composer.lock}, \texttt{package-lock.json}, exact Python requirements and versioned base images), the trained model bundle is versioned with the code, the 10{,}000-row stratified dataset sample and the 240-record catalog are regenerated deterministically by \texttt{dataset/scripts/build\_samples.py} (fixed random seed), and the figures in this section are produced by scripts in \texttt{paper/scripts/}.
+The complete system can be reproduced from a clean checkout with three commands: \texttt{cp .env.example .env}, \texttt{docker compose up -d --build --wait}, and \texttt{python tests/e2e/e2e\_test.py}. Dependencies are pinned at every layer (\texttt{composer.lock}, \texttt{package-lock.json}, exact Python requirements and versioned base images), the trained model bundle is versioned with the code, the 10{,}000-row stratified dataset sample and the 240-record catalog are regenerated deterministically by \texttt{dataset/scripts/build\_samples.py} (fixed random seed) with the leakage-free aggregates, the catalog being drawn from the test split only; scoring all 240 catalog records through the deployed ML service reproduces the Notebook~1 probabilities to within the service's four-decimal rounding, and the figures in this section are produced by scripts in \texttt{paper/scripts/}.
 
 
 \section{Conclusion}\label{sec5}
