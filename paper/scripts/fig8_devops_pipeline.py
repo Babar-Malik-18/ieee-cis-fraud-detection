@@ -63,9 +63,9 @@ def main() -> None:
          "", "Ansible install_monitoring.yml ×2", "run 2 must report changed=0"], color=C_GATE, lw=1.6, step=0.036)
 
     box(ax, 0.87, 0.75, 0.22, 0.185, "publish-images",
-        ["GHCR: frontend, backend-php,", "ml-service", "tags: 1.0.0 · latest · sha"], color=C_DEPLOY, step=0.036)
+        ["GHCR: frontend, backend,", "ml-service", "tags: 1.0.0 · latest · sha"], color=C_DEPLOY, step=0.036)
     box(ax, 0.87, 0.52, 0.22, 0.185, "deploy-ec2",
-        ["SSH (pinned host key)", "deploy/aws/deploy.sh <sha>", "verify /api/health"], color=C_DEPLOY, step=0.036)
+        ["SSH (pinned host key)", "deploy.sh <sha>: pull images", "verify /api/health"], color=C_DEPLOY, step=0.036)
 
     box(ax, 1.15, 0.52, 0.235, 0.415, "Evidence artifacts",
         ["JUnit + coverage reports", "frontend dist bundle", "E2E log + compose logs", "Ansible run1 / run2 logs",
@@ -81,7 +81,7 @@ def main() -> None:
 
     ax.add_patch(FancyBboxPatch((0.20, 0.03), 1.0, 0.37, boxstyle="round,pad=0.01,rounding_size=0.02",
                                 fc="#ffffff", ec="#94a3b8", lw=1.0, ls="--"))
-    ax.text(0.21, 0.385, "EC2 t3.small · Ubuntu 24.04 · IMDSv2 · Docker Engine + Compose", fontsize=7.6, color="#475569", va="top")
+    ax.text(0.21, 0.385, "EC2 t3.micro (1 GiB) · Ubuntu 24.04 · IMDSv2 · Docker Engine + Compose · images pulled from GHCR", fontsize=7.6, color="#475569", va="top")
 
     box(ax, 0.01, 0.17, 0.16, 0.17, "Analyst browser", ["HTTPS", "<ip>.sslip.io"], color="#ede9fe")
     box(ax, 0.01, 0.03, 0.16, 0.12, "Security Group", ["22: admin /32 only", "80, 443: public"], color="#fee2e2", title_size=8.5)
