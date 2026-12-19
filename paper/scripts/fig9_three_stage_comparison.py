@@ -31,15 +31,15 @@ C_TIERS = "#7c3aed"      # Stage 3: same RF, auto-hold at P >= 0.80
 metrics = ["Accuracy", "Precision", "Recall", "F1-score"]
 stages = [
     ("Stage 1: Darwish et al., IEEE-CIS (Table 11)", C_REPORTED, [93.60, 87.50, 82.00, 84.70]),
-    ("Stage 2: Notebook 1, block at P \u2265 0.50", C_REPRO, [94.52, 37.03, 80.86, 50.80]),
-    ("Stage 3: Notebook 2, tiers, hold at P \u2265 0.80", C_TIERS, [97.98, 81.10, 55.12, 65.63]),
+    ("Stage 2: Notebook 1, block at P \u2265 0.50", C_REPRO, [94.93, 38.86, 78.22, 51.93]),
+    ("Stage 3: Notebook 2, tiers, hold at P \u2265 0.80", C_TIERS, [97.93, 81.88, 52.38, 63.89]),
 ]
 
 # (b) Operational effect on the test set, % (Stage 1 does not report these)
 ops = [
-    ("Frauds routed\nto a control", 80.86, 96.23),
-    ("Legitimate txns\nhard-blocked", 4.99, 0.47),
-    ("Legitimate txns with\nno added check", 95.01, 72.25),
+    ("Frauds routed\nto a control", 78.22, 95.14),
+    ("Legitimate txns\nhard-blocked", 4.46, 0.42),
+    ("Legitimate txns with\nno added check", 95.54, 71.52),
 ]
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.2), gridspec_kw={"width_ratios": [1.35, 1]})
@@ -84,7 +84,7 @@ for ax in (ax1, ax2):
     ax.spines[["top", "right"]].set_visible(False)
 
 fig.text(0.5, 0.005, "Stage 1 values from Darwish et al. (2025), Table 11; it does not report the "
-         "operational measures in (b). Stages 2 and 3 use the same Random Forest and scores.",
+         "operational measures in (b). Stages 2 and 3: same Random Forest and scores, leakage-free features (Notebooks 1 and 2).",
          ha="center", fontsize=8.5, color="#64748b")
 fig.tight_layout(rect=(0, 0.03, 1, 0.97))
 fig.savefig(OUT, dpi=200)

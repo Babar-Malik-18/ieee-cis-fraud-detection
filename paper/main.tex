@@ -87,16 +87,16 @@ Vanini et al. (2023) \cite{vanini2023} & Anomaly detection + economic countermea
 
 \section{Materials and Methods}\label{sec3}
 
-\subsection{Dataset Description and Leakage-Safe Preprocessing}\label{sec3_data}
+\subsection{Dataset Description and Preprocessing}\label{sec3_data}
 
 We used the full IEEE-CIS Fraud Detection dataset \cite{ieeecis2019} (\texttt{Kshitijbhatt1998/ieee-fraud-detection-pipeline-features}): $N = 590{,}540$ e-commerce transactions with no duplicate rows. The target \texttt{is\_fraud} is heavily imbalanced, with $569{,}877$ authentic transactions ($96.50\%$) and $20{,}663$ frauds ($3.50\%$). Each record has 72 columns: amounts (\texttt{transaction\_amt}, \texttt{log\_amt}), time of transaction (\texttt{hour\_of\_day}, \texttt{day\_of\_week}), card metadata (\texttt{card1}--\texttt{card6}), billing and distance fields (\texttt{addr1}, \texttt{addr2}, \texttt{dist1}, \texttt{dist2}), velocity counters (\texttt{C1}--\texttt{C14}), time deltas (\texttt{D1}--\texttt{D15}), verification matches (\texttt{M1\_enc}--\texttt{M9\_enc}), device and identity fields (\texttt{id\_01}--\texttt{id\_20}), and engineered card aggregates (\texttt{card1\_historical\_fraud\_rate}, \texttt{card1\_txn\_count}, \texttt{card1\_avg\_amt}, \texttt{amt\_vs\_card\_avg\_ratio}).
 
-Preprocessing had four steps, designed so that no test or target information reaches training:
+Preprocessing had four steps. As first run (the deployed model and Sections~\ref{sec4_models}--\ref{sec4_prev}), the category frequencies and medians were computed on the full dataset, and the engineered aggregates came precomputed in the downloaded features. A later audit (Section~\ref{sec4_leak}) found that this let test and target information reach training; Notebooks~1 and~2 repeat the experiment with every statistic computed from the training rows only:
 \begin{enumerate}
     \item \textbf{Identifier and timestamp exclusion.} The columns \texttt{transaction\_id}, \texttt{transaction\_dt} and \texttt{transaction\_ts} were removed before training, leaving $d = 68$ predictors.
     \item \textbf{Categorical frequency encoding.} Six categorical columns were replaced by how often each value occurs in the training set, with missing values treated as their own level: \texttt{product\_cd} (5 categories), \texttt{card4} (4 networks), \texttt{card6} (4 funding types), \texttt{purchaser\_email\_domain} (59 domains), \texttt{recipient\_email\_domain} (60 domains) and \texttt{device\_type} (2 categories). Table~\ref{tab2} lists their distributions.
     \item \textbf{Infinity removal and median imputation.} Infinite values ($\pm\infty$) were set to \texttt{NaN}, and every missing value in the 68 features was replaced by the training-column median ($x_{\text{imp}} = \text{median}(X_{\text{feature}})$). Medians keep the centre of skewed distributions without creating synthetic records; afterwards no column had missing or non-numeric values.
-    \item \textbf{Stratified split.} The data was split 80/20 with stratification (\texttt{stratify=y}, \texttt{random\_state=42}): $472{,}432$ transactions for training ($455{,}902$ authentic; $16{,}530$ fraud; $3.4989\%$) and $118{,}108$ for testing ($113{,}975$ authentic; $4{,}133$ fraud; $3.4993\%$).
+    \item \textbf{Stratified split.} In the leakage-free notebooks this is the first step. The data was split 80/20 with stratification (\texttt{stratify=y}, \texttt{random\_state=42}): $472{,}432$ transactions for training ($455{,}902$ authentic; $16{,}530$ fraud; $3.4989\%$) and $118{,}108$ for testing ($113{,}975$ authentic; $4{,}133$ fraud; $3.4993\%$).
 \end{enumerate}
 
 \begin{table}[h]
@@ -339,7 +339,7 @@ Tables~\ref{tab5}--\ref{tab6} and Fig.~\ref{fig7} show four effects of replacing
 
 \subsection{Three-Stage Summary: Reported, Reproduced and Extended Results}\label{sec4_stages}
 
-Table~\ref{tab_stages} and Fig.~\ref{fig9} put the three stages of this study side by side. Stage~1 is what Darwish et al. \cite{darwish2025} report. Stage~2 is our reproduction on the local machine (Notebook~1, \texttt{notebooks/01\_\allowbreak{}baseline\_\allowbreak{}reproduction.ipynb}): it retrains the class-balanced Random Forest from the cleaned data with the same split and hyperparameters, scores all 118,108 test transactions and hard-blocks every transaction at $P \ge 0.50$. The retrained forest reproduces the deployed model bundle exactly; the largest difference in predicted probability over the test set is $4.4 \times 10^{-16}$. Stage~3 (Notebook~2, \texttt{notebooks/02\_\allowbreak{}proposed\_\allowbreak{}framework.ipynb}) loads the forest trained in Notebook~1 and adds our extension: Saabas explanations, the four risk tiers and the alert ranking. Over 500 test transactions, the Saabas bias plus contributions equals the predicted probability to within $5.6 \times 10^{-16}$. All Stage~2 and Stage~3 values below are printed by the two notebooks. The classifier and its scores do not change between Stages~2 and~3, so ROC-AUC stays at 0.9582; what changes is the decision taken for each score. To compare like with like, accuracy, precision, recall and F1 in Stages~2 and~3 are computed for the hard-block decision (a block at $P \ge 0.50$ in Stage~2, an automatic hold in \texttt{CRITICAL}, $P \ge 0.80$, in Stage~3).
+Table~\ref{tab_stages} and Fig.~\ref{fig9} put the three stages of this study side by side. Stage~1 is what Darwish et al. \cite{darwish2025} report. Stage~2 is our reproduction on the local machine (Notebook~1, \texttt{notebooks/01\_\allowbreak{}baseline\_\allowbreak{}reproduction.ipynb}): it splits the raw data first, rebuilds every derived feature from the training rows only (Section~\ref{sec4_leak}), retrains the class-balanced Random Forest with the same split and hyperparameters, scores all 118,108 test transactions and hard-blocks every transaction at $P \ge 0.50$. Stage~3 (Notebook~2, \texttt{notebooks/02\_\allowbreak{}proposed\_\allowbreak{}framework.ipynb}) loads the forest trained in Notebook~1 and adds our extension: Saabas explanations, the four risk tiers and the alert ranking. Over 500 test transactions, the Saabas bias plus contributions equals the predicted probability to within $6.7 \times 10^{-16}$. All Stage~2 and Stage~3 values below are printed by the two notebooks and are therefore leakage-free; they differ slightly from Tables~\ref{tab3}--\ref{tab6}, which use the original features. The classifier and its scores do not change between Stages~2 and~3, so ROC-AUC stays at 0.9582; what changes is the decision taken for each score. To compare like with like, accuracy, precision, recall and F1 in Stages~2 and~3 are computed for the hard-block decision (a block at $P \ge 0.50$ in Stage~2, an automatic hold in \texttt{CRITICAL}, $P \ge 0.80$, in Stage~3).
 
 \begin{table}[h]
 \caption{Results in three stages: as reported by Darwish et al. \cite{darwish2025} (Stage 1), reproduced on our machine with a single $P \ge 0.50$ block (Stage 2), and after adding Saabas explanations and the four-tier prevention engine to the same model (Stage 3). Stages 2 and 3 use the IEEE-CIS test set ($N = 118{,}108$, 3.50\% fraud); accuracy, precision, recall and F1 refer to the hard-block decision.}\label{tab_stages}
@@ -351,23 +351,23 @@ Table~\ref{tab_stages} and Fig.~\ref{fig9} put the three stages of this study si
 \cmidrule{2-4}
 Metric & RF (T7) & ABC (T7) & T11 & Notebook 1 & Notebook 2 \\
 \midrule
-Accuracy (\%) & 88.00 & 95.00 & 93.60 & 94.52\footnotemark[1] & \textbf{97.98} \\
-Precision (\%) & 85.00 & 92.00 & 87.50 & 37.03 & \textbf{81.10} \\
-Recall (\%) & 86.00 & 93.50 & 82.00 & \textbf{80.86} & 55.12 \\
-F1-score (\%) & 85.50 & 92.70 & 84.70 & 50.80 & \textbf{65.63} \\
-ROC-AUC & 0.8900 & 0.9700 & N/R & 0.9582 & 0.9582 \\
+Accuracy (\%) & 88.00 & 95.00 & 93.60 & 94.93\footnotemark[1] & \textbf{97.93} \\
+Precision (\%) & 85.00 & 92.00 & 87.50 & 38.86 & \textbf{81.88} \\
+Recall (\%) & 86.00 & 93.50 & 82.00 & \textbf{78.22} & 52.38 \\
+F1-score (\%) & 85.50 & 92.70 & 84.70 & 51.93 & \textbf{63.89} \\
+ROC-AUC & 0.8900 & 0.9700 & N/R & 0.9505 & 0.9505 \\
 \midrule
-Frauds routed to a control (\%) & N/R & N/R & N/R & 80.86 & \textbf{96.23} \\
-Legitimate txns hard-blocked (of 113,975) & N/R & N/R & N/R & 5,683 & \textbf{531} \\
-Legitimate txns with no added check (\%) & N/R & N/R & N/R & \textbf{95.01} & 72.25 \\
-Top-500 alert precision $P_{500}$ (\%) & N/R & N/R & N/R & --- & 99.00 \\
+Frauds routed to a control (\%) & N/R & N/R & N/R & 78.22 & \textbf{95.14} \\
+Legitimate txns hard-blocked (of 113,975) & N/R & N/R & N/R & 5,086 & \textbf{479} \\
+Legitimate txns with no added check (\%) & N/R & N/R & N/R & \textbf{95.54} & 71.52 \\
+Top-500 alert precision $P_{500}$ (\%) & N/R & N/R & N/R & --- & 98.60 \\
 Explanation for each decision & N/R & N/R & N/R & No & Saabas top 8 \\
-Latency per transaction (ms) & 150.0 & 120.0 & N/R & 0.0071\footnotemark[2] & 41.44\footnotemark[3] \\
+Latency per transaction (ms) & 150.0 & 120.0 & N/R & 0.0055\footnotemark[2] & 46.77\footnotemark[3] \\
 \botrule
 \end{tabular*}
-\footnotetext[1]{The original notebook run of the same configuration gave 95.67\% accuracy, 43.30\% precision, 76.48\% recall, 55.29\% F1 and 0.9560 ROC-AUC (Table~\ref{tab3}). T7, T11: Tables 7 and 11 of Darwish et al. (T11 is on IEEE-CIS); RF (T7) and ABC (T7) were measured on a curated e-commerce dataset, not on IEEE-CIS. N/R: not reported.}
+\footnotetext[1]{With the original (leaky) features the same configuration gives 94.52\% accuracy, 37.03\% precision, 80.86\% recall, 50.80\% F1 and 0.9582 ROC-AUC (Table~\ref{tab3}, Section~\ref{sec4_leak}). T7, T11: Tables 7 and 11 of Darwish et al. (T11 is on IEEE-CIS); RF (T7) and ABC (T7) were measured on a curated e-commerce dataset, not on IEEE-CIS. N/R: not reported.}
 \footnotetext[2]{Batch Random Forest inference only, amortized over the test set.}
-\footnotetext[3]{Single transaction inside the ML service: inference, Saabas attribution over 100 trees and tier assignment. Through the full container stack: mean 142.7~ms (Table~\ref{tab8}).}
+\footnotetext[3]{Single transaction in Notebook~2: inference, Saabas attribution over 100 trees and tier assignment (mean of 500). Inside the deployed ML service: 41.44~ms; through the full container stack: mean 142.7~ms (Table~\ref{tab8}).}
 \end{table}
 
 \begin{figure}[t]
@@ -376,11 +376,35 @@ Latency per transaction (ms) & 150.0 & 120.0 & N/R & 0.0071\footnotemark[2] & 41
 \caption{The three stages compared: (a) accuracy, precision, recall and F1-score of the blocking decision as reported by Darwish et al. on IEEE-CIS (their Table~11), reproduced on our machine with a single $P \ge 0.50$ block, and with the four-tier engine (automatic hold at $P \ge 0.80$); (b) operational effect of the tiers on the 118,108 test transactions.}\label{fig9}
 \end{figure}
 
-Three findings follow. First, the reproduction does not match the precision Darwish et al. report on IEEE-CIS (37.03\% against 87.50\%), although accuracy (94.52\% against 93.60\%) and recall (80.86\% against 82.00\%) are close. We score every test transaction at the natural 3.50\% fraud rate; at that rate a 0.50 threshold flags 1.7 legitimate transactions for every fraud it catches. Section~\ref{sec4_models} discusses the likely causes of this gap.
+Three findings follow. First, the reproduction does not match the precision Darwish et al. report on IEEE-CIS (38.86\% against 87.50\%), although accuracy (94.93\% against 93.60\%) and recall (78.22\% against 82.00\%) are close. We score every test transaction at the natural 3.50\% fraud rate; at that rate a 0.50 threshold flags 1.6 legitimate transactions for every fraud it catches. Section~\ref{sec4_models} discusses the likely causes of this gap.
 
-Second, the tiers improve every hard-block measure except recall. Holding automatically only in \texttt{CRITICAL} raises precision from 37.03\% to 81.10\%, F1-score from 50.80\% to 65.63\% and accuracy from 94.52\% to 97.98\%, and cuts hard-blocked legitimate transactions from 5,683 to 531. Recall of the hold falls from 80.86\% to 55.12\% because the 1,064 frauds in \texttt{HIGH} are sent to step-up MFA instead of being blocked.
+Second, the tiers improve every hard-block measure except recall. Holding automatically only in \texttt{CRITICAL} raises precision from 38.86\% to 81.88\%, F1-score from 51.93\% to 63.89\% and accuracy from 94.93\% to 97.93\%, and cuts hard-blocked legitimate transactions from 5,086 to 479. Recall of the hold falls from 78.22\% to 52.38\% because the 1,068 frauds in \texttt{HIGH} are sent to step-up MFA instead of being blocked.
 
-Third, the tiers trade friction for coverage. The share of frauds that meet at least one control rises from 80.86\% to 96.23\%, but the share of legitimate transactions that pass with no added check falls from 95.01\% to 72.25\%: 22.77\% of them see passive 3DS and an alert in \texttt{MEDIUM}, 4.52\% see step-up MFA in \texttt{HIGH}, and 0.47\% are held. Whether that friction is acceptable depends on 3DS and MFA completion rates, which the test set does not contain (Section~\ref{sec4_limit}).
+Third, the tiers trade friction for coverage. The share of frauds that meet at least one control rises from 78.22\% to 95.14\%, but the share of legitimate transactions that pass with no added check falls from 95.54\% to 71.52\%: 24.02\% of them see passive 3DS and an alert in \texttt{MEDIUM}, 4.04\% see step-up MFA in \texttt{HIGH}, and 0.42\% are held. Whether that friction is acceptable depends on 3DS and MFA completion rates, which the test set does not contain (Section~\ref{sec4_limit}).
+
+\subsection{Leakage Audit}\label{sec4_leak}
+
+After the experiments in Sections~\ref{sec4_models}--\ref{sec4_prev} we audited the features. The downloaded feature set defines \texttt{card1\_historical\_fraud\_rate} and \texttt{email\_historical\_fraud\_rate} as the mean fraud label of all transactions with the same card or e-mail domain, over the whole dataset: the largest difference from that mean is $5 \times 10^{-10}$. Each value therefore includes the transaction's own label and the labels of test transactions. The card and e-mail transaction counts, the card's average amount and the amount ratio also used test rows, and the original pipeline computed category frequencies and imputation medians before the split.
+
+Notebook~1 removes all of these. It splits first and rebuilds the derived features from the training rows only: fraud rates by smoothed target encoding ($m = 10$, prior equal to the training fraud rate), with 5-fold out-of-fold estimates for training rows so that no row sees its own label; counts, averages, category frequencies and medians from training rows only. Table~\ref{tab_leak} compares the same Random Forest on the same split with both feature sets.
+
+\begin{table}[h]
+\caption{Effect of the leakage fix: Random Forest with $P \ge 0.50$ on the same 118,108 test transactions, trained on the original features and on the leakage-free features of Notebook~1.}\label{tab_leak}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccc@{}}
+\toprule%
+Metric & Original features & Leakage-free & Change (points) \\
+\midrule
+Accuracy (\%) & 94.52 & 94.93 & $+0.41$ \\
+Precision (\%) & 37.03 & 38.86 & $+1.83$ \\
+Recall (\%) & 80.86 & 78.22 & $-2.64$ \\
+F1-score (\%) & 50.80 & 51.93 & $+1.13$ \\
+ROC-AUC (\%) & 95.82 & 95.05 & $-0.77$ \\
+PR-AUC (\%) & 71.72 & 69.89 & $-1.83$ \\
+\botrule
+\end{tabular*}
+\end{table}
+
+The leak inflated the threshold-free measures (ROC-AUC by 0.77 points, PR-AUC by 1.83) and recall by 2.64 points; accuracy, precision and F1 were slightly lower with it, because the leaky model flagged more transactions. The effect is small because most cards have many transactions, so one row's own label moves the card's average little. The card's fraud rate remains the most important feature (Gini importance 0.1652, against 0.2233 before). The conclusions of Sections~\ref{sec4_models}--\ref{sec4_prev} do not change, but their exact values, the deployed model bundle and Figs.~\ref{fig3}--\ref{fig7} still come from the original features; the journal version will retrain them on the leakage-free features. The split is random, as in Darwish et al.; a split ordered in time, where card statistics may only use earlier transactions, would be stricter still.
 
 \subsection{Limitations and Threats to Validity}\label{sec4_limit}
 
@@ -454,7 +478,7 @@ The complete system can be reproduced from a clean checkout with three commands:
 
 \section{Conclusion}\label{sec5}
 
-We built and evaluated an explainable fraud detection and prevention framework that links academic work on imbalanced classification with the layered controls used in practice. Following the methodology of Darwish et al. \cite{darwish2025} on all 590,540 IEEE-CIS transactions, a class-balanced Random Forest trained without identifier or target columns reached 94.52\% test accuracy (95.67\% in the original notebook run), 80.86\% recall, 95.82\% ROC-AUC and 0.7172 PR-AUC. It beat cost-weighted XGBoost on F1-score (50.80\% vs. 35.91\%) and produced fewer than half as many false positives. Exact Saabas attribution over the 100 trees shows, for each transaction, which features moved the score; the leading global factors (the card's historical fraud rate, Gini importance $0.2233$; the velocity counters \texttt{C1}--\texttt{C14}; and the time deltas \texttt{D1}--\texttt{D15}) are the factor families reported in earlier studies. A four-tier prevention layer based on the FDS model of Dal Pozzolo et al. \cite{dalpozzolo2018} sent 96.23\% of frauds to at least one control instead of 80.86\%, cut hard blocks of legitimate transactions by 90.66\%, and gave 99.0\% alert precision at $k=500$, with 41.44~ms of scoring time per transaction; through the full container stack, a scoring request took 143~ms on average. Measured on the hard-block decision against our own reproduction (Section~\ref{sec4_stages}), the tiers raised precision from 37.03\% to 81.10\% and F1-score from 50.80\% to 65.63\% while hold recall fell from 80.86\% to 55.12\%; the reproduced precision remains far below the 87.50\% that Darwish et al. report on IEEE-CIS. Future work will retrain on sliding windows of alert feedback, optimize tier thresholds against an economic cost matrix, measure probability calibration, and compare Saabas with TreeSHAP and with resampling hybrids.
+We built and evaluated an explainable fraud detection and prevention framework that links academic work on imbalanced classification with the layered controls used in practice. Following the methodology of Darwish et al. \cite{darwish2025} on all 590,540 IEEE-CIS transactions, a class-balanced Random Forest trained without identifier or target columns reached 94.52\% test accuracy (95.67\% in the original notebook run), 80.86\% recall, 95.82\% ROC-AUC and 0.7172 PR-AUC. It beat cost-weighted XGBoost on F1-score (50.80\% vs. 35.91\%) and produced fewer than half as many false positives. Exact Saabas attribution over the 100 trees shows, for each transaction, which features moved the score; the leading global factors (the card's historical fraud rate, Gini importance $0.2233$; the velocity counters \texttt{C1}--\texttt{C14}; and the time deltas \texttt{D1}--\texttt{D15}) are the factor families reported in earlier studies. A four-tier prevention layer based on the FDS model of Dal Pozzolo et al. \cite{dalpozzolo2018} sent 96.23\% of frauds to at least one control instead of 80.86\%, cut hard blocks of legitimate transactions by 90.66\%, and gave 99.0\% alert precision at $k=500$, with 41.44~ms of scoring time per transaction; through the full container stack, a scoring request took 143~ms on average. Measured on the hard-block decision against our own reproduction (Section~\ref{sec4_stages}), with leakage-free features, the tiers raised precision from 38.86\% to 81.88\% and F1-score from 51.93\% to 63.89\% while hold recall fell from 78.22\% to 52.38\%; the reproduced precision remains far below the 87.50\% that Darwish et al. report on IEEE-CIS. An audit found target leakage in two engineered fraud-rate features; removing it changed each headline measure by at most 2.64 points. Future work will retrain on sliding windows of alert feedback, optimize tier thresholds against an economic cost matrix, measure probability calibration, and compare Saabas with TreeSHAP and with resampling hybrids.
 
 \backmatter
 
