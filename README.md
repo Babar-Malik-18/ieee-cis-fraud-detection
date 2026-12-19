@@ -63,17 +63,19 @@ Random Forest was chosen for deployment because it has the best accuracy, precis
 
 | Notebook | What it does |
 |---|---|
-| [notebooks/01_baseline_reproduction.ipynb](notebooks/01_baseline_reproduction.ipynb) | Trains the Random Forest from `dataset/raw/` (80/20 stratified split, seed 42), blocks at P ≥ 0.50, and compares with Darwish et al. It reproduces the deployed `model_bundle.joblib` exactly. |
+| [notebooks/01_baseline_reproduction.ipynb](notebooks/01_baseline_reproduction.ipynb) | Splits the raw data first (80/20 stratified, seed 42), rebuilds every derived feature from training rows only, trains the Random Forest, blocks at P ≥ 0.50, and compares with Darwish et al. It also retrains on the original features to measure the leakage. |
 | [notebooks/02_proposed_framework.ipynb](notebooks/02_proposed_framework.ipynb) | Loads the same model and adds Saabas explanations, the four risk tiers and alert ranking. |
 
 | Hard-block decision | Darwish et al. (IEEE-CIS, Table 11) | Notebook 1: block at P ≥ 0.50 | Notebook 2: hold at P ≥ 0.80 |
 |---|---|---|---|
-| Accuracy | 93.60 % | 94.52 % | **97.98 %** |
-| Precision | **87.50 %** | 37.03 % | 81.10 % |
-| Recall | **82.00 %** | 80.86 % | 55.12 % |
-| F1 | **84.70 %** | 50.80 % | 65.63 % |
+| Accuracy | 93.60 % | 94.93 % | **97.93 %** |
+| Precision | **87.50 %** | 38.86 % | 81.88 % |
+| Recall | **82.00 %** | 78.22 % | 52.38 % |
+| F1 | **84.70 %** | 51.93 % | 63.89 % |
 
-With the tiers, frauds that meet at least one control rise from 80.86 % to 96.23 %, legitimate transactions hard-blocked fall from 5,683 to 531, and legitimate transactions with no added check fall from 95.01 % to 72.25 %. The raw data in `dataset/raw/` is not in the repository (see the Kaggle link in the manuscript).
+With the tiers, frauds that meet at least one control rise from 78.22 % to 95.14 %, legitimate transactions hard-blocked fall from 5,086 to 479, and legitimate transactions with no added check fall from 95.54 % to 71.52 %.
+
+**Leakage audit.** The downloaded features `card1_historical_fraud_rate` and `email_historical_fraud_rate` were the mean fraud label over *all* rows of a card or e-mail domain, test rows and the row's own label included. The notebooks rebuild them from training rows only. That changed each headline measure by at most 2.64 points (ROC-AUC 0.9582 → 0.9505). The deployed model and the results table above still use the original features. The raw data in `dataset/raw/` is not in the repository (see the Kaggle link in the manuscript).
 
 **Contributions beyond the base paper:**
 
