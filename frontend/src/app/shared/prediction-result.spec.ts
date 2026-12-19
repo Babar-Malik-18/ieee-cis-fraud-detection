@@ -34,6 +34,26 @@ describe('PredictionResult', () => {
     expect(el.querySelector('.ground-truth')?.textContent).toContain('disagrees');
   });
 
+  it('draws the probability gauge and scales contribution bars to the largest factor', async () => {
+    const fixture = TestBed.createComponent(PredictionResult);
+    fixture.componentRef.setInput('result', {
+      ...FRAUD_RESULT,
+      explanation: [
+        { feature: 'C14', value: 3, contribution: 0.2, impact: 'increases_risk', description: 'Count' },
+        { feature: 'D1', value: 0, contribution: -0.1, impact: 'decreases_risk', description: 'Delta' },
+      ],
+    });
+    await fixture.whenStable();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const gauge = el.querySelector('[data-testid="probability-gauge"]');
+    expect(gauge?.querySelector('figcaption')?.textContent).toContain('94.62% fraud probability');
+    expect(gauge?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(gauge?.querySelector('.gauge-value')?.getAttribute('style')).toContain('stroke-dashoffset: 5.38');
+    const bars = Array.from(el.querySelectorAll<HTMLElement>('.contrib-fill')).map((b) => b.style.width);
+    expect(bars).toEqual(['100%', '50%']);
+  });
+
   it('maps risk levels to badge classes', () => {
     expect(riskBadgeClass('LOW')).toBe('badge-low');
     expect(riskBadgeClass('HIGH')).toBe('badge-high');

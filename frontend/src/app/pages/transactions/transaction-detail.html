@@ -1,11 +1,11 @@
-<p class="breadcrumb"><a routerLink="/transactions">← Back to catalog</a></p>
+<p class="breadcrumb"><a routerLink="/transactions"><app-icon name="arrowLeft" [size]="15" />Back to catalog</a></p>
 
 @if (error(); as message) {
-  <div class="error-banner" role="alert">⚠️ {{ message }}</div>
+  <div class="error-banner" role="alert"><app-icon name="alert" [size]="16" />{{ message }}</div>
 }
 
 @if (transaction(); as tx) {
-  <main class="dashboard-grid">
+  <div class="dashboard-grid">
     <section class="card page-card">
       <div class="card-header">
         <h2>Transaction <code>{{ tx.transaction_id }}</code></h2>
@@ -17,10 +17,10 @@
 
       <div class="detail-actions">
         <button type="button" class="btn-analyze" (click)="runModel()" [disabled]="predicting()" data-testid="run-model">
-          @if (predicting()) { <span class="spinner"></span> }
+          @if (predicting()) { <span class="spinner"></span> } @else { <app-icon name="play" [size]="16" /> }
           {{ predicting() ? 'Running model…' : 'Run fraud model on this record' }}
         </button>
-        <a class="btn-secondary" routerLink="/analyze" [queryParams]="{ ref: tx.id }">Edit features in Analyzer</a>
+        <a class="btn-secondary" routerLink="/analyze" [queryParams]="{ ref: tx.id }"><app-icon name="edit" [size]="15" />Edit features in Analyzer</a>
       </div>
 
       <h3 class="subheading">Model input features (label excluded)</h3>
@@ -36,7 +36,7 @@
 
     @if (record(); as rec) {
       <div class="result-column">
-        <div class="saved-banner">✔ Saved as prediction <strong>#{{ rec.id }}</strong>. <a routerLink="/history">Record a decision in History →</a></div>
+        <div class="saved-banner"><app-icon name="check" [size]="16" />Saved as prediction <strong>#{{ rec.id }}</strong>. <a routerLink="/history">Record a decision in History →</a></div>
         @if (rec.result; as result) {
           <app-prediction-result [result]="result" [groundTruth]="tx.label" />
         }
@@ -44,13 +44,13 @@
     } @else {
       <section class="card empty-panel">
         <div class="empty-content">
-          <div class="empty-icon" aria-hidden="true">🧪</div>
+          <span class="empty-icon" aria-hidden="true"><app-icon name="layers" [size]="26" /></span>
           <h3>Validate the model on real data</h3>
           <p>Run the Random Forest on this record and compare its prediction with the dataset's ground-truth label.</p>
         </div>
       </section>
     }
-  </main>
+  </div>
 } @else if (loading()) {
   <p class="section-desc">Loading transaction…</p>
 }

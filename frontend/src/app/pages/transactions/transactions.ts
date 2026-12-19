@@ -5,13 +5,14 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { apiErrorMessage } from '../../core/api-error';
 import { LabelFilter, PageMeta, TransactionSummary } from '../../core/models';
+import { Icon } from '../../shared/icon';
 
 /**
  * Catalog of real IEEE-CIS transactions served by the PHP API (seeded from dataset/).
  */
 @Component({
   selector: 'app-transactions',
-  imports: [FormsModule, RouterLink, CurrencyPipe],
+  imports: [FormsModule, RouterLink, CurrencyPipe, Icon],
   templateUrl: './transactions.html',
 })
 export class Transactions implements OnInit {

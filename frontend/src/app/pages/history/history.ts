@@ -6,13 +6,14 @@ import { ApiService, DecisionFilter, PredictionFilter } from '../../core/api.ser
 import { apiErrorMessage } from '../../core/api-error';
 import { Decision, PageMeta, PredictionRecord, StatsResponse } from '../../core/models';
 import { PredictionResult, riskBadgeClass } from '../../shared/prediction-result';
+import { Icon } from '../../shared/icon';
 
 /**
  * The analyst's stored predictions and the decision workflow (approve / block / escalate).
  */
 @Component({
   selector: 'app-history',
-  imports: [FormsModule, RouterLink, DatePipe, DecimalPipe, NgClass, PredictionResult],
+  imports: [FormsModule, RouterLink, DatePipe, DecimalPipe, NgClass, PredictionResult, Icon],
   templateUrl: './history.html',
 })
 export class History implements OnInit {
