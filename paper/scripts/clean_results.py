@@ -105,6 +105,10 @@ xgb = XGBClassifier(n_estimators=200, max_depth=6, learning_rate=0.05, subsample
 t0 = time.perf_counter()
 p_xgb = xgb.predict_proba(X_test)[:, 1]
 xgb_batch_ms = (time.perf_counter() - t0) * 1000
+# Test-set scores of both models, with card ids, for paper/scripts/bootstrap_ci.py (git-ignored artifact)
+(ROOT / "notebooks" / "artifacts").mkdir(parents=True, exist_ok=True)
+np.savez_compressed(ROOT / "notebooks" / "artifacts" / "clean_probs.npz",
+                    y=y_test, p_rf=p_rf, p_xgb=p_xgb, card=card_test)
 
 R = {"rf": scores(y_test, p_rf), "xgb": scores(y_test, p_xgb), "scale_pos_weight": float(spw)}
 R["rf"]["train_accuracy"] = accuracy_score(y_train, rf.predict(X_train))
