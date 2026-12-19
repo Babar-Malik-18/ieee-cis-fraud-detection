@@ -49,7 +49,7 @@ def main() -> None:
         ["feature/*", "↓ pull request", "develop", "↓ release merge", "main"], color="#ede9fe", step=0.045)
 
     ci = [(0.80, "backend-ci.yml", ["paths: backend-php/**", "composer validate · php -l · PHPStan L6", "PHPUnit 36 tests · docker build"]),
-          (0.65, "frontend-ci.yml", ["paths: frontend/**", "ng lint · tsc · Vitest 25 tests", "ng build · docker build"]),
+          (0.65, "frontend-ci.yml", ["paths: frontend/**", "ng lint · tsc · Vitest 26 tests", "ng build · docker build"]),
           (0.50, "ml-service-ci.yml", ["paths: ml-service/**", "pytest 13 tests (model + API)", "docker build"])]
     for y, title, lines in ci:
         box(ax, 0.22, y, 0.27, 0.138, title, lines, color=C_CI, step=0.029)
@@ -76,7 +76,7 @@ def main() -> None:
     arrow(ax, 1.09, 0.73, 1.15, 0.73, None, ls="--")
 
     # ---------------------------------------------------------------- runtime
-    ax.text(0.01, 0.45, "(b) Runtime topology on AWS EC2 (Docker Compose, bridge network fraud-net 172.28.0.0/24)",
+    ax.text(0.01, 0.45, "(b) Target runtime topology on AWS EC2 (Docker Compose, bridge network fraud-net 172.28.0.0/24)",
             fontsize=11, weight="bold", va="top")
 
     ax.add_patch(FancyBboxPatch((0.20, 0.03), 1.0, 0.37, boxstyle="round,pad=0.01,rounding_size=0.02",
@@ -87,8 +87,8 @@ def main() -> None:
     box(ax, 0.01, 0.03, 0.16, 0.12, "Security Group", ["22: admin /32 only", "80, 443: public"], color="#fee2e2", title_size=8.5)
 
     box(ax, 0.23, 0.14, 0.16, 0.20, "caddy", ["172.28.0.40", "TLS (Let's Encrypt)", "HSTS · 80→443"], color="#e0f2fe")
-    box(ax, 0.44, 0.14, 0.17, 0.20, "frontend", ["172.28.0.10 · 93.3 MB", "nginx + Angular 22", "/api proxy · rate limit"], color=C_RT)
-    box(ax, 0.66, 0.14, 0.17, 0.20, "backend-php", ["172.28.0.20 · 747 MB", "PHP 8.3 REST API", "auth · SQLite volume"], color=C_RT)
+    box(ax, 0.44, 0.14, 0.17, 0.20, "frontend", ["172.28.0.10 · 94.3 MB", "nginx + Angular 22", "/api proxy · rate limit"], color=C_RT)
+    box(ax, 0.66, 0.14, 0.17, 0.20, "backend-php", ["172.28.0.20 · 713 MB", "PHP 8.3 REST API", "auth · SQLite volume"], color=C_RT)
     box(ax, 0.88, 0.14, 0.17, 0.20, "ml-service", ["172.28.0.30 · 729 MB", "Flask + Gunicorn", "RF-100 + Saabas"], color=C_RT)
 
     box(ax, 1.24, 0.14, 0.15, 0.20, "Ansible", ["control node", "community.docker", ".docker connection", "idempotent playbook"], color="#fae8ff", title_size=8.5)
