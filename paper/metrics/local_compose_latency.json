@@ -2,9 +2,9 @@
   "target": "http://localhost:8080",
   "requests": 50,
   "path": "nginx /api -> PHP 8.3 API -> Flask ML (68 features, 100-tree RF + Saabas) -> SQLite write",
-  "mean_ms": 142.74,
-  "p50_ms": 137.84,
-  "p95_ms": 167.96,
-  "max_ms": 246.17,
-  "measured_at": "2026-12-19T06:39:56Z"
+  "mean_ms": 145.52,
+  "p50_ms": 142.92,
+  "p95_ms": 170.84,
+  "max_ms": 175.33,
+  "measured_at": "2026-12-19T18:34:25Z"
 }

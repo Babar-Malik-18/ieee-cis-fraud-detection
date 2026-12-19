@@ -12,7 +12,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[1] / "figures" / "fig9_three_stage_comparison.png"
+OUT = Path(__file__).resolve().parents[1] / "fig9_three_stage_comparison.png"
 
 plt.rcParams.update({
     "font.family": ["Arial", "DejaVu Sans"],
