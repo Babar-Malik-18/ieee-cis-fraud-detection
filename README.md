@@ -222,6 +222,10 @@ The script creates the key pair, the Security Group above and an Ubuntu 24.04 in
 
 If no hostname can be determined, it stops rather than falling back to plain HTTP. Follow progress with `sudo tail -f /var/log/cloud-init-output.log`.
 
+**Small instances (t3.micro, 1 GiB RAM).** By default (`PREBUILT_IMAGES=true`) the instance does not build images. [deploy/aws/pull-images.sh](deploy/aws/pull-images.sh) pulls the images the gate published to GHCR and tags them with the names `compose.yaml` expects, then the stack starts with `docker compose up --no-build`. The instance therefore runs the same images that passed the E2E tests. The running stack used about 455 MiB in local measurement (ML service 411 MiB), and user data adds 2 GiB of swap. Set `PREBUILT_IMAGES=false` at the top of the user data to build on the instance instead (t3.small or larger).
+
+**Without the AWS CLI** the same instance can be launched from the EC2 console: Ubuntu Server 24.04 LTS, `t3.micro`, a new ED25519 key pair, a Security Group with the three rules above (SSH source "My IP"), 20 GiB gp3, *Metadata version: V2 only*, and the contents of `deploy/aws/user-data.sh` pasted into *User data*.
+
 **2. Continuous deployment.** Set these in the GitHub repository settings:
 
 | Kind | Name | Value |
