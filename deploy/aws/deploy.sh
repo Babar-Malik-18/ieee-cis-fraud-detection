@@ -16,8 +16,9 @@ if ! [[ "$REF" =~ ^[A-Za-z0-9._/-]+$ ]]; then
 fi
 
 cd "$APP_DIR"
-git fetch --prune origin
-git checkout --force --detach "$REF"
+# safe.directory: also works when run with sudo in a checkout owned by the login user.
+git -c safe.directory="$APP_DIR" fetch --prune origin
+git -c safe.directory="$APP_DIR" checkout --force --detach "$REF"
 
 APP_VERSION=$(grep -E '^APP_VERSION=' .env | cut -d= -f2 || echo 1.0.0)
 echo "==> Deploying $(git rev-parse --short HEAD) as version ${APP_VERSION}"
