@@ -120,7 +120,7 @@ jobs:
           fi
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::invalid version '$VERSION'"; exit 1; }
           echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/fraud-detection" >> "$GITHUB_ENV"
+          echo "IMAGE_PREFIX=fraud-detection" >> "$GITHUB_ENV"
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
@@ -132,15 +132,24 @@ jobs:
       - name: Build images with semantic tags
         run: docker compose build
 
+      # Published as flat package names (ghcr.io/<owner>/<repo>-<service>), and
+      # labelled with the source repository so GHCR links each package to this repo
+      # and the workflow's GITHUB_TOKEN is allowed to write to it.
       - name: Push :<version>, :latest and :sha-<commit>
         run: |
+          repo="${GITHUB_REPOSITORY,,}"
           for svc in frontend backend-php ml-service; do
-            img="$IMAGE_PREFIX/$svc"
-            docker tag "$img:$APP_VERSION" "$img:latest"
-            docker tag "$img:$APP_VERSION" "$img:sha-${GITHUB_SHA::7}"
+            local_img="$IMAGE_PREFIX/$svc:$APP_VERSION"
+            remote="ghcr.io/${repo}-${svc}"
+            echo "FROM $local_img" | docker build -q \
+              --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+              --label "org.opencontainers.image.version=$APP_VERSION" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+              -t "$remote:$APP_VERSION" -t "$remote:latest" -t "$remote:sha-${GITHUB_SHA::7}" -
             for tag in "$APP_VERSION" latest "sha-${GITHUB_SHA::7}"; do
-              docker push "$img:$tag"
+              docker push "$remote:$tag"
             done
+            echo "Published $remote ($APP_VERSION, latest, sha-${GITHUB_SHA::7})" >> "$GITHUB_STEP_SUMMARY"
           done
 
   deploy-ec2:
