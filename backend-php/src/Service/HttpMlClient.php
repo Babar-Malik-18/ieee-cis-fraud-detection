@@ -45,17 +45,26 @@ final class HttpMlClient implements MlClientInterface
             $options['http']['content'] = json_encode($payload, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
         }
 
-        $body = @file_get_contents($this->baseUrl . $path, false, stream_context_create($options));
+        $stream = @fopen($this->baseUrl . $path, 'rb', false, stream_context_create($options));
+        if ($stream === false) {
+            throw new MlServiceException('ML inference service is unreachable.');
+        }
+        try {
+            $body = stream_get_contents($stream);
+            // Response headers via stream metadata: portable across PHP 8.3-8.5
+            // (avoids the deprecated $http_response_header magic variable).
+            $meta = stream_get_meta_data($stream);
+        } finally {
+            fclose($stream);
+        }
         if ($body === false) {
             throw new MlServiceException('ML inference service is unreachable.');
         }
 
         $status = 0;
-        $responseHeaders = function_exists('http_get_last_response_headers')
-            ? (http_get_last_response_headers() ?? [])
-            : $http_response_header;
+        $responseHeaders = is_array($meta['wrapper_data'] ?? null) ? $meta['wrapper_data'] : [];
         foreach ($responseHeaders as $line) {
-            if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $m)) {
+            if (is_string($line) && preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $m)) {
                 $status = (int) $m[1];
             }
         }
