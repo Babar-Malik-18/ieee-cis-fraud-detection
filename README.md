@@ -46,16 +46,16 @@ It is built, tested and released by GitHub Actions, run with Docker Compose, con
 | [dataset/data_dictionary.md](dataset/data_dictionary.md) | All 68 features |
 | [dataset/scripts/build_samples.py](dataset/scripts/build_samples.py) | Regenerates both CSVs deterministically (fixed seeds) |
 
-**Results.** These come from the held-out test set, and the full analysis is in the manuscript.
+**Results.** These come from the held-out test set with leakage-free features (see *Leakage audit* below), and the full analysis is in the manuscript.
 
-| Metric | Random Forest (deployed bundle) | XGBoost (benchmark) |
+| Metric | Random Forest | XGBoost (benchmark) |
 |---|---|---|
-| Accuracy | **94.52 %** | 89.46 % |
-| Precision (fraud) | **37.03 %** | 22.81 % |
-| Recall (fraud) | 80.86 % | **84.39 %** |
-| F1 | **50.80 %** | 35.91 % |
-| ROC-AUC | **0.9582** | 0.9476 |
-| PR-AUC | **0.7172** | 0.6536 |
+| Accuracy | **94.93 %** | 89.96 % |
+| Precision (fraud) | **38.86 %** | 23.50 % |
+| Recall (fraud) | 78.22 % | **82.87 %** |
+| F1 | **51.93 %** | 36.61 % |
+| ROC-AUC | **0.9505** | 0.9417 |
+| PR-AUC | **0.6989** | 0.6443 |
 
 Random Forest was chosen for deployment because it has the best accuracy, precision, F1, ROC-AUC and PR-AUC. XGBoost catches slightly more fraud (higher recall) but raises far more false alarms.
 
@@ -75,7 +75,7 @@ Random Forest was chosen for deployment because it has the best accuracy, precis
 
 With the tiers, frauds that meet at least one control rise from 78.22 % to 95.14 %, legitimate transactions hard-blocked fall from 5,086 to 479, and legitimate transactions with no added check fall from 95.54 % to 71.52 %.
 
-**Leakage audit.** The downloaded features `card1_historical_fraud_rate` and `email_historical_fraud_rate` were the mean fraud label over *all* rows of a card or e-mail domain, test rows and the row's own label included. The notebooks rebuild them from training rows only. That changed each headline measure by at most 2.64 points (ROC-AUC 0.9582 → 0.9505). The deployed model and the results table above still use the original features. The raw data in `dataset/raw/` is not in the repository (see the Kaggle link in the manuscript).
+**Leakage audit.** The downloaded features `card1_historical_fraud_rate` and `email_historical_fraud_rate` were the mean fraud label over *all* rows of a card or e-mail domain, test rows and the row's own label included. The notebooks rebuild them from training rows only. That changed each headline measure by at most 2.64 points (ROC-AUC 0.9582 → 0.9505). [paper/scripts/clean_results.py](paper/scripts/clean_results.py) produces the results and Figs. 3–7 of the manuscript from the same leakage-free features. The raw data in `dataset/raw/` is not in the repository (see the Kaggle link in the manuscript).
 
 **Contributions beyond the base paper:**
 
