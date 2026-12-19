@@ -58,7 +58,7 @@ This study reproduces the Random Forest baseline of Darwish et al.\cite{darwish2
 Table~\ref{tab_bench} compares the results reported by Darwish et al.\cite{darwish2025} with our models, trained on 472,432 transactions and evaluated on 118,108 held-out transactions at the natural 3.50\% fraud rate (Methods). The class-balanced Random Forest reached 94.93\% accuracy, 38.86\% precision, 78.22\% recall, 51.93\% F1-score, a ROC-AUC of 0.9505 and a PR-AUC of 0.6989. Cost-weighted XGBoost on the same features reached 89.96\% accuracy, 23.50\% precision, 82.87\% recall, 36.61\% F1-score, a ROC-AUC of 0.9417 and a PR-AUC of 0.6443 (Supplementary Figs.~\ref{figS_bench}--\ref{figS_cm}). XGBoost found 192 more frauds (3,425 vs. 3,233) but raised more than twice as many false alarms (11,152 vs. 5,086). The Random Forest's train--test gap was 1.01 percentage points in accuracy (95.94\% vs. 94.93\%) and 3.77 points in ROC-AUC (98.82\% vs. 95.05\%).
 
 \begin{table}[h]
-\caption{Results reported by Darwish et al.\cite{darwish2025} and our leakage-free models on the IEEE-CIS test set ($N = 118{,}108$, 3.50\% fraud), with the decision threshold at $P \ge 0.50$. Table~7 values of Darwish et al. were measured on a curated e-commerce dataset and Table~11 values on IEEE-CIS. N/R, not reported. Latency for our models is the time to score one transaction with inference, Saabas attribution and tier assignment (Random Forest) or batch inference per transaction (XGBoost).}\label{tab_bench}
+\caption{Results reported by Darwish et al.\cite{darwish2025} and our leakage-free models on the IEEE-CIS test set ($N = 118{,}108$, 3.50\% fraud), with the decision threshold at $P \ge 0.50$. Table~7 values of Darwish et al. were measured on a curated e-commerce dataset and Table~11 values on IEEE-CIS. N/R, not reported; N/M, not measured. Latency for the Random Forest is the time to score one transaction with Saabas attribution and tier assignment (mean of 500); XGBoost was timed only in batch (0.0009~ms per transaction, against 0.0058~ms for the Random Forest).}\label{tab_bench}
 \footnotesize
 \begin{tabular*}{\textwidth}{@{\extracolsep\fill}p{0.27\textwidth}cccccc@{}}
 \toprule%
@@ -69,7 +69,7 @@ Darwish et al., deep neural network (Table 7) & 90.00 & 88.00 & 87.50 & 87.70 & 
 Darwish et al., ABC-hybrid (Table 7) & 95.00 & 92.00 & 93.50 & 92.70 & 0.9700 & 120.0 \\
 Darwish et al., IEEE-CIS (Table 11) & 93.60 & 87.50 & 82.00 & 84.70 & N/R & N/R \\
 \midrule
-XGBoost, this study & 89.96 & 23.50 & 82.87 & 36.61 & 0.9417 & 0.0009 \\
+XGBoost, this study & 89.96 & 23.50 & 82.87 & 36.61 & 0.9417 & N/M \\
 Random Forest, this study & 94.93 & 38.86 & 78.22 & 51.93 & 0.9505 & 46.77 \\
 \botrule
 \end{tabular*}
