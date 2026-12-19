@@ -1,6 +1,6 @@
 # Architecture notes
 
-![DevOps pipeline and runtime topology](../paper/figures/fig8_devops_pipeline.png)
+![DevOps pipeline and runtime topology](../paper/fig8_devops_pipeline.png)
 
 ## Runtime
 

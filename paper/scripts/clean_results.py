@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "dataset" / "raw" / "IEEE_CIS_Fraud_Detection_Complete.csv"
 LEAKY = ROOT / "dataset" / "raw" / "IEEE_CIS_Fraud_Detection_Cleaned_Preprocessed.csv"
-FIG = ROOT / "paper" / "figures"
+FIG = ROOT / "paper"  # figures sit next to main.tex, as the template manual requires
 OUT = ROOT / "paper" / "metrics" / "clean_results.json"
 SEED = 42
 CAT = ["product_cd", "card4", "card6", "purchaser_email_domain", "recipient_email_domain", "device_type"]

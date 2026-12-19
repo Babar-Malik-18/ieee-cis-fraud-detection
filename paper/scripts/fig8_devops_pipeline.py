@@ -1,4 +1,4 @@
-"""Generate paper/figures/fig8_devops_pipeline.png.
+"""Generate paper/fig8_devops_pipeline.png.
 
 Top: CI/CD flow (branches -> decoupled CI -> E2E quality gate -> registry -> EC2).
 Bottom: runtime topology on the EC2 host (custom bridge network fraud-net).
@@ -13,7 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[1] / "figures" / "fig8_devops_pipeline.png"
+OUT = Path(__file__).resolve().parents[1] / "fig8_devops_pipeline.png"
 
 C_CI = "#dbeafe"
 C_GATE = "#fde68a"
