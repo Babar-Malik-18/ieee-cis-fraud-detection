@@ -11,7 +11,7 @@ BSSE VII · DevOps Lab semester project. This repository takes a fraud-detection
 - **Backend:** a PHP 8.3 REST API that handles accounts, the dataset catalog, prediction history and decisions.
 - **ML service:** a Python microservice that runs the Random Forest model and explains each prediction.
 
-It is built, tested and released by GitHub Actions, run with Docker Compose, configured with Ansible and deployed to AWS EC2.
+It is built, tested and released by GitHub Actions, run with Docker Compose, configured with Ansible, and ships scripts that deploy it to AWS EC2.
 
 | | |
 |---|---|
