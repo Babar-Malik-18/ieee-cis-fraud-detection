@@ -337,6 +337,51 @@ Tables~\ref{tab5}--\ref{tab6} and Fig.~\ref{fig7} show four effects of replacing
 
 \textit{Scoring is fast.} Inference over 68 features, Saabas attribution over 100 trees, tier assignment and the prevention checklist take 41.44~ms per transaction inside the ML service, against the 120~ms (ABC-hybrid) and 150~ms (Random Forest) that Darwish et al. \cite{darwish2025} report for their systems; the two sets of timings come from different hardware and software setups.
 
+\subsection{Three-Stage Summary: Reported, Reproduced and Extended Results}\label{sec4_stages}
+
+Table~\ref{tab_stages} and Fig.~\ref{fig9} put the three stages of this study side by side. Stage~1 is what Darwish et al. \cite{darwish2025} report. Stage~2 is our reproduction on the local machine: the class-balanced Random Forest (production bundle) scoring all 118,108 test transactions, with every transaction at $P \ge 0.50$ hard-blocked. Stage~3 adds our extension to the same model: Saabas explanations, the four risk tiers and the alert ranking. The classifier and its scores do not change between Stages~2 and~3, so ROC-AUC stays at 0.9582; what changes is the decision taken for each score. To compare like with like, accuracy, precision, recall and F1 in Stages~2 and~3 are computed for the hard-block decision (a block at $P \ge 0.50$ in Stage~2, an automatic hold in \texttt{CRITICAL}, $P \ge 0.80$, in Stage~3).
+
+\begin{table}[h]
+\caption{Results in three stages: as reported by Darwish et al. \cite{darwish2025} (Stage 1), reproduced on our machine with a single $P \ge 0.50$ block (Stage 2), and after adding Saabas explanations and the four-tier prevention engine to the same model (Stage 3). Stages 2 and 3 use the IEEE-CIS test set ($N = 118{,}108$, 3.50\% fraud); accuracy, precision, recall and F1 refer to the hard-block decision.}\label{tab_stages}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}>{\raggedright\arraybackslash}p{0.25\textwidth}ccccc@{}}
+\toprule%
+ & \multicolumn{3}{c}{Stage 1: Darwish et al.} & Stage 2: & Stage 3: \\
+\cmidrule{2-4}
+Metric & RF (T7) & ABC (T7) & T11 & reproduced & with tiers \\
+\midrule
+Accuracy (\%) & 88.00 & 95.00 & 93.60 & 94.52\footnotemark[1] & \textbf{97.98} \\
+Precision (\%) & 85.00 & 92.00 & 87.50 & 37.03 & \textbf{81.10} \\
+Recall (\%) & 86.00 & 93.50 & 82.00 & \textbf{80.86} & 55.12 \\
+F1-score (\%) & 85.50 & 92.70 & 84.70 & 50.80 & \textbf{65.63} \\
+ROC-AUC & 0.8900 & 0.9700 & N/R & 0.9582 & 0.9582 \\
+\midrule
+Frauds routed to a control (\%) & N/R & N/R & N/R & 80.86 & \textbf{96.23} \\
+Legitimate txns hard-blocked (of 113,975) & N/R & N/R & N/R & 5,683 & \textbf{531} \\
+Legitimate txns with no added check (\%) & N/R & N/R & N/R & \textbf{95.01} & 72.25 \\
+Top-500 alert precision $P_{500}$ (\%) & N/R & N/R & N/R & --- & 99.00 \\
+Explanation for each decision & N/R & N/R & N/R & No & Saabas top 8 \\
+Latency per transaction (ms) & 150.0 & 120.0 & N/R & 0.0071\footnotemark[2] & 41.44\footnotemark[3] \\
+\botrule
+\end{tabular*}
+\footnotetext[1]{The original notebook run of the same configuration gave 95.67\% accuracy, 43.30\% precision, 76.48\% recall, 55.29\% F1 and 0.9560 ROC-AUC (Table~\ref{tab3}). T7, T11: Tables 7 and 11 of Darwish et al. (T11 is on IEEE-CIS); RF (T7) and ABC (T7) were measured on a curated e-commerce dataset, not on IEEE-CIS. N/R: not reported.}
+\footnotetext[2]{Batch Random Forest inference only, amortized over the test set.}
+\footnotetext[3]{Single transaction inside the ML service: inference, Saabas attribution over 100 trees and tier assignment. Through the full container stack: mean 142.7~ms (Table~\ref{tab8}).}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig9_three_stage_comparison.png}
+\caption{The three stages compared: (a) accuracy, precision, recall and F1-score of the blocking decision as reported by Darwish et al. on IEEE-CIS (their Table~11), reproduced on our machine with a single $P \ge 0.50$ block, and with the four-tier engine (automatic hold at $P \ge 0.80$); (b) operational effect of the tiers on the 118,108 test transactions.}\label{fig9}
+\end{figure}
+
+Three findings follow. First, the reproduction does not match the precision Darwish et al. report on IEEE-CIS (37.03\% against 87.50\%), although accuracy (94.52\% against 93.60\%) and recall (80.86\% against 82.00\%) are close. We score every test transaction at the natural 3.50\% fraud rate; at that rate a 0.50 threshold flags 1.7 legitimate transactions for every fraud it catches. Section~\ref{sec4_models} discusses the likely causes of this gap.
+
+Second, the tiers improve every hard-block measure except recall. Holding automatically only in \texttt{CRITICAL} raises precision from 37.03\% to 81.10\%, F1-score from 50.80\% to 65.63\% and accuracy from 94.52\% to 97.98\%, and cuts hard-blocked legitimate transactions from 5,683 to 531. Recall of the hold falls from 80.86\% to 55.12\% because the 1,064 frauds in \texttt{HIGH} are sent to step-up MFA instead of being blocked.
+
+Third, the tiers trade friction for coverage. The share of frauds that meet at least one control rises from 80.86\% to 96.23\%, but the share of legitimate transactions that pass with no added check falls from 95.01\% to 72.25\%: 22.77\% of them see passive 3DS and an alert in \texttt{MEDIUM}, 4.52\% see step-up MFA in \texttt{HIGH}, and 0.47\% are held. Whether that friction is acceptable depends on 3DS and MFA completion rates, which the test set does not contain (Section~\ref{sec4_limit}).
+
 \subsection{Limitations and Threats to Validity}\label{sec4_limit}
 
 The study has five limitations. First, IEEE-CIS is a fixed historical sample. In live use, fraud patterns drift and non-disputed transactions are only labelled after $\delta$ days, so the model would need periodic retraining on the investigator feedback $F_t$ and the delayed labels $D_{t-\delta}$ \cite{dalpozzolo2018}. Second, the 3DS and step-up MFA controls are applied to probability bands in the test set, not to real customers; completion rates and social-engineering attacks such as authorized push payment fraud would lower the share of frauds actually stopped. Third, frequency encoding depends on the categories seen in training, so new merchants or email domains need the frequency tables refreshed. Fourth, Saabas attribution is exact and fast (41.44~ms including scoring), but unlike TreeSHAP \cite{lundberg2017} it depends on the order of splits in deep trees. Fifth, we did not test whether the predicted probabilities are calibrated; the tier thresholds (0.20, 0.50, 0.80) are fixed constants in the service, not values fitted to the data.
@@ -381,7 +426,7 @@ The inventory (\texttt{ansible/inventory.ini}) addresses the three running conta
 
 \subsection{Cloud Deployment on AWS EC2}\label{sec_devops_aws}
 
-A provisioning script creates an Ubuntu~24.04 \texttt{t3.small} instance from the AWS-published SSM image parameter, with IMDSv2 enforced and a security group that opens only what is needed: SSH (22) from the administrator's /32 address and HTTP/HTTPS (80/443) from the internet. The PHP and ML ports are never exposed. Cloud-init user data installs Docker, clones the repository and starts the stack. By default it enables the TLS overlay with a hostname derived from the instance's public address (\texttt{<ip>.sslip.io}), and if no hostname can be determined it stops instead of falling back to plain HTTP. Later releases are rolled out by the \texttt{deploy-ec2} job, which connects over SSH with a pinned host key, checks out the tested commit, rebuilds and restarts the services with \texttt{--wait}, and checks the public health endpoint.
+A provisioning script creates an Ubuntu~24.04 \texttt{t3.micro} instance (1~GiB of memory) from the AWS-published SSM image parameter, with IMDSv2 enforced and a security group that opens only what is needed: SSH (22) from the administrator's /32 address and HTTP/HTTPS (80/443) from the internet. The PHP and ML ports are never exposed. Cloud-init user data installs Docker, clones the repository and starts the stack. By default it enables the TLS overlay with a hostname derived from the instance's public address (\texttt{<ip>.sslip.io}), and if no hostname can be determined it stops instead of falling back to plain HTTP. Later releases are rolled out by the \texttt{deploy-ec2} job, which connects over SSH with a pinned host key, checks out the tested commit, pulls the images that the quality gate published for that commit, restarts the services with \texttt{--wait}, and checks the public health endpoint. The instance does not build images: a 1~GiB host cannot build the Angular bundle, and pulling the published images means the host runs the exact artifacts that passed the end-to-end tests. Locally the three running services used about 455~MiB, and the user data adds 2~GiB of swap.
 
 \subsection{Reproducibility and Measured Operational Metrics}\label{sec_devops_repro}
 
@@ -409,7 +454,7 @@ The complete system can be reproduced from a clean checkout with three commands:
 
 \section{Conclusion}\label{sec5}
 
-We built and evaluated an explainable fraud detection and prevention framework that links academic work on imbalanced classification with the layered controls used in practice. Following the methodology of Darwish et al. \cite{darwish2025} on all 590,540 IEEE-CIS transactions, a class-balanced Random Forest trained without identifier or target columns reached 94.52\% test accuracy (95.67\% in the original notebook run), 80.86\% recall, 95.82\% ROC-AUC and 0.7172 PR-AUC. It beat cost-weighted XGBoost on F1-score (50.80\% vs. 35.91\%) and produced fewer than half as many false positives. Exact Saabas attribution over the 100 trees shows, for each transaction, which features moved the score; the leading global factors (the card's historical fraud rate, Gini importance $0.2233$; the velocity counters \texttt{C1}--\texttt{C14}; and the time deltas \texttt{D1}--\texttt{D15}) are the factor families reported in earlier studies. A four-tier prevention layer based on the FDS model of Dal Pozzolo et al. \cite{dalpozzolo2018} sent 96.23\% of frauds to at least one control instead of 80.86\%, cut hard blocks of legitimate transactions by 90.66\%, and gave 99.0\% alert precision at $k=500$, with 41.44~ms of scoring time per transaction; through the full container stack, a scoring request took 143~ms on average. Future work will retrain on sliding windows of alert feedback, optimize tier thresholds against an economic cost matrix, measure probability calibration, and compare Saabas with TreeSHAP and with resampling hybrids.
+We built and evaluated an explainable fraud detection and prevention framework that links academic work on imbalanced classification with the layered controls used in practice. Following the methodology of Darwish et al. \cite{darwish2025} on all 590,540 IEEE-CIS transactions, a class-balanced Random Forest trained without identifier or target columns reached 94.52\% test accuracy (95.67\% in the original notebook run), 80.86\% recall, 95.82\% ROC-AUC and 0.7172 PR-AUC. It beat cost-weighted XGBoost on F1-score (50.80\% vs. 35.91\%) and produced fewer than half as many false positives. Exact Saabas attribution over the 100 trees shows, for each transaction, which features moved the score; the leading global factors (the card's historical fraud rate, Gini importance $0.2233$; the velocity counters \texttt{C1}--\texttt{C14}; and the time deltas \texttt{D1}--\texttt{D15}) are the factor families reported in earlier studies. A four-tier prevention layer based on the FDS model of Dal Pozzolo et al. \cite{dalpozzolo2018} sent 96.23\% of frauds to at least one control instead of 80.86\%, cut hard blocks of legitimate transactions by 90.66\%, and gave 99.0\% alert precision at $k=500$, with 41.44~ms of scoring time per transaction; through the full container stack, a scoring request took 143~ms on average. Measured on the hard-block decision against our own reproduction (Section~\ref{sec4_stages}), the tiers raised precision from 37.03\% to 81.10\% and F1-score from 50.80\% to 65.63\% while hold recall fell from 80.86\% to 55.12\%; the reproduced precision remains far below the 87.50\% that Darwish et al. report on IEEE-CIS. Future work will retrain on sliding windows of alert feedback, optimize tier thresholds against an economic cost matrix, measure probability calibration, and compare Saabas with TreeSHAP and with resampling hybrids.
 
 \backmatter
 

@@ -22,7 +22,14 @@ git checkout --force --detach "$REF"
 APP_VERSION=$(grep -E '^APP_VERSION=' .env | cut -d= -f2 || echo 1.0.0)
 echo "==> Deploying $(git rev-parse --short HEAD) as version ${APP_VERSION}"
 
-docker compose up -d --build --wait --remove-orphans
+if grep -qE '^PREBUILT_IMAGES=true' .env; then
+  # The gate publishes :sha-<7> before this job runs; a manual run takes :latest.
+  if [[ "$REF" =~ ^[0-9a-f]{40}$ ]]; then TAG="sha-${REF::7}"; else TAG=latest; fi
+  bash deploy/aws/pull-images.sh "$TAG"
+  docker compose up -d --no-build --wait --wait-timeout 600 --remove-orphans
+else
+  docker compose up -d --build --wait --remove-orphans
+fi
 docker image prune -f >/dev/null
 
 # COMPOSE_FILE in .env selects the TLS overlay automatically when enabled.

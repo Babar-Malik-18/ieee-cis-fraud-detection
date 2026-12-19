@@ -13,6 +13,9 @@ APP_DIR=/opt/fraud-detection
 ENABLE_TLS="${ENABLE_TLS:-true}"
 DOMAIN="${DOMAIN:-}"
 ACME_EMAIL="${ACME_EMAIL:-}"
+# true: pull the CI-tested images from GHCR instead of building on the instance.
+# Needed on t3.micro (1 GiB RAM), where the Angular build runs out of memory.
+PREBUILT_IMAGES="${PREBUILT_IMAGES:-true}"
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
@@ -69,8 +72,14 @@ else
     echo "Public URL: http://${PUBLIC_IP}/"
   fi
 fi
+echo "PREBUILT_IMAGES=${PREBUILT_IMAGES}" >> .env
 chmod 600 .env
 
-docker compose up -d --build --wait
+if [ "$PREBUILT_IMAGES" = "true" ]; then
+  bash deploy/aws/pull-images.sh latest
+  docker compose up -d --no-build --wait --wait-timeout 600
+else
+  docker compose up -d --build --wait
+fi
 docker compose ps
 docker exec fraud-frontend wget -qO- http://127.0.0.1/api/health
