@@ -132,25 +132,35 @@ jobs:
       - name: Build images with semantic tags
         run: docker compose build
 
-      # Published as flat package names (ghcr.io/<owner>/<repo>-<service>), and
+      # Published as flat package names (ghcr.io/<owner>/<repo>-<package>), and
       # labelled with the source repository so GHCR links each package to this repo
-      # and the workflow's GITHUB_TOKEN is allowed to write to it.
+      # and the workflow's GITHUB_TOKEN is allowed to write to it. The PHP API keeps
+      # the existing "<repo>-backend" package. Every service is attempted; the step
+      # fails at the end if any push was refused, naming the refused packages.
       - name: Push :<version>, :latest and :sha-<commit>
         run: |
           repo="${GITHUB_REPOSITORY,,}"
+          refused=()
           for svc in frontend backend-php ml-service; do
-            local_img="$IMAGE_PREFIX/$svc:$APP_VERSION"
-            remote="ghcr.io/${repo}-${svc}"
-            echo "FROM $local_img" | docker build -q \
+            case "$svc" in backend-php) pkg=backend ;; *) pkg="$svc" ;; esac
+            remote="ghcr.io/${repo}-${pkg}"
+            echo "FROM $IMAGE_PREFIX/$svc:$APP_VERSION" | docker build -q \
               --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
               --label "org.opencontainers.image.version=$APP_VERSION" \
               --label "org.opencontainers.image.revision=$GITHUB_SHA" \
               -t "$remote:$APP_VERSION" -t "$remote:latest" -t "$remote:sha-${GITHUB_SHA::7}" -
+            ok=true
             for tag in "$APP_VERSION" latest "sha-${GITHUB_SHA::7}"; do
-              docker push "$remote:$tag"
+              docker push "$remote:$tag" || { ok=false; break; }
             done
-            echo "Published $remote ($APP_VERSION, latest, sha-${GITHUB_SHA::7})" >> "$GITHUB_STEP_SUMMARY"
+            if $ok; then
+              echo "Published \`$remote\` ($APP_VERSION, latest, sha-${GITHUB_SHA::7})" >> "$GITHUB_STEP_SUMMARY"
+            else
+              refused+=("$remote")
+              echo "::error::GHCR refused $remote. Give this repository write access in the package's settings (Manage Actions access)."
+            fi
           done
+          [[ ${#refused[@]} -eq 0 ]]
 
   deploy-ec2:
     name: Deploy to AWS EC2
