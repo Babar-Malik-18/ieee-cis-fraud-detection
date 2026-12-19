@@ -2,7 +2,9 @@
 # Caddy obtains and renews a Let's Encrypt certificate for $DOMAIN automatically,
 # redirects HTTP -> HTTPS and forwards to the Angular/nginx container.
 {
-	email {$ACME_EMAIL}
+	# "email <addr>" when ACME_EMAIL is set, otherwise empty (Let's Encrypt
+	# does not require an account email). Built by compose.tls.yaml.
+	{$CADDY_EMAIL_OPTION}
 }
 
 {$DOMAIN} {

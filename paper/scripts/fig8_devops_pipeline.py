@@ -58,7 +58,7 @@ def main() -> None:
     ax.text(0.355, 0.468, "independent, path-filtered pipelines", ha="center", fontsize=7.2, color="#475569", style="italic")
 
     box(ax, 0.54, 0.52, 0.27, 0.415, "integration-e2e.yml (gate)",
-        ["docker compose up -d --build --wait", "3 services healthy (cold start 18.4 s)", "",
+        ["docker compose up -d --build --wait", "3 services healthy (cold start 20.6 s)", "",
          "E2E suite: 38 checks", "UI proxy → PHP → ML, auth, CORS,", "leakage guard, history paging",
          "", "Ansible install_monitoring.yml ×2", "run 2 must report changed=0"], color=C_GATE, lw=1.6, step=0.036)
 
@@ -88,7 +88,7 @@ def main() -> None:
 
     box(ax, 0.23, 0.14, 0.16, 0.20, "caddy", ["172.28.0.40", "TLS (Let's Encrypt)", "HSTS · 80→443"], color="#e0f2fe")
     box(ax, 0.44, 0.14, 0.17, 0.20, "frontend", ["172.28.0.10 · 93.3 MB", "nginx + Angular 22", "/api proxy · rate limit"], color=C_RT)
-    box(ax, 0.66, 0.14, 0.17, 0.20, "backend-php", ["172.28.0.20 · 713 MB", "PHP 8.3 REST API", "auth · SQLite volume"], color=C_RT)
+    box(ax, 0.66, 0.14, 0.17, 0.20, "backend-php", ["172.28.0.20 · 747 MB", "PHP 8.3 REST API", "auth · SQLite volume"], color=C_RT)
     box(ax, 0.88, 0.14, 0.17, 0.20, "ml-service", ["172.28.0.30 · 729 MB", "Flask + Gunicorn", "RF-100 + Saabas"], color=C_RT)
 
     box(ax, 1.24, 0.14, 0.15, 0.20, "Ansible", ["control node", "community.docker", ".docker connection", "idempotent playbook"], color="#fae8ff", title_size=8.5)

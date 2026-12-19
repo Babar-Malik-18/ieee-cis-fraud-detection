@@ -63,8 +63,8 @@ If you ever want to edit or regenerate the conceptual diagrams:
   - **Hard-block legitimate false positives dropped by 90.66%** (from `5,683` / `4.99%` down to `531` / `0.47%` in the `CRITICAL` tier, where precision reaches **81.10%**).
   - **Top-500 investigator alert precision:** $P_{500} = \mathbf{99.0\%}$ and Card Precision $CP_{500} = \mathbf{98.0\%}$.
   - **In-process latency:** **41.44 ms** per transaction inside the ML service. This covers 100-tree inference, Saabas attribution, risk tiering and prevention recommendations.
-- **Why does the DevOps section report 163 ms if the model takes 41 ms?**
-  - 163 ms (mean; p95 188 ms) is measured end to end through the containers. It adds the nginx proxy, token check, validation, the PHP → Flask HTTP call and the SQLite write. Both numbers are measured, not estimated.
+- **Why does the DevOps section report 143 ms if the model takes 41 ms?**
+  - 143 ms (mean; p95 168 ms) is measured end to end through the containers. It adds the nginx proxy, token check, validation, the PHP → Flask HTTP call and the SQLite write. Both numbers are measured, not estimated.
 - **How is deployment protected from broken code?**
   - The `integration-e2e.yml` gate starts the whole stack and runs 38 end-to-end checks. It also runs Ansible twice, and the second run must report `changed=0`.
   - Image publishing and `deploy-ec2` both depend on this gate through `needs:`, so a failing check blocks both.

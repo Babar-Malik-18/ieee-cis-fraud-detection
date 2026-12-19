@@ -16,7 +16,9 @@ services:
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN:?set DOMAIN to the public hostname, e.g. 13-60-1-2.sslip.io}
-      ACME_EMAIL: ${ACME_EMAIL:-}
+      # Expands to "email <addr>" only when ACME_EMAIL is non-empty; an empty
+      # value would otherwise be a Caddyfile syntax error.
+      CADDY_EMAIL_OPTION: ${ACME_EMAIL:+email ${ACME_EMAIL}}
     ports:
       - "80:80"
       - "443:443"
@@ -24,6 +26,13 @@ services:
       - ./deploy/tls/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+    healthcheck:
+      # Admin API answers only once the config parsed and the server is running
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
     depends_on:
       frontend:
         condition: service_healthy
