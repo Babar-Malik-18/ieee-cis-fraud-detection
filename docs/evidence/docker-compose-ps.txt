@@ -1,0 +1,34 @@
+# Captured 2026-12-19 16:28 UTC on the local Docker Engine (Docker Desktop, Windows 11)
+
+$ docker compose up -d --build --wait
+$ docker compose up -d --force-recreate --wait   # restart every container on the freshly tagged images
+(all three services reported Healthy)
+
+$ docker compose ps
+NAME                IMAGE                               COMMAND                  SERVICE       CREATED          STATUS                    PORTS
+fraud-backend-php   fraud-detection/backend-php:1.0.0   "docker-php-entrypoi…"   backend-php   29 seconds ago   Up 18 seconds (healthy)   127.0.0.1:8000->80/tcp
+fraud-frontend      fraud-detection/frontend:1.0.0      "/docker-entrypoint.…"   frontend      28 seconds ago   Up 12 seconds (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+fraud-ml-service    fraud-detection/ml-service:1.0.0    "gunicorn --bind 0.0…"   ml-service    32 seconds ago   Up 27 seconds (healthy)   5000/tcp
+
+$ docker images --filter reference="fraud-detection/*"
+REPOSITORY                    TAG       IMAGE ID       SIZE
+fraud-detection/frontend      1.0.0     3cbc35d84103   94.3MB
+fraud-detection/backend-php   1.0.0     7f14afe8cd10   713MB
+fraud-detection/ml-service    1.0.0     ae3ed87c5116   729MB
+
+$ docker network inspect fraud-net (name, subnet, containers)
+fraud-net  subnet=172.28.0.0/24
+  fraud-frontend  172.28.0.10/24
+  fraud-ml-service  172.28.0.30/24
+  fraud-backend-php  172.28.0.20/24
+
+$ curl -s http://localhost:8080/api/health
+{"status":"ok","service":"IEEE-CIS Fraud Detection PHP API","version":"1.0.0","php_version":"8.3.38","database":"ok","catalog_records":240,"ml_service":{"status":"ok","model_loaded":true,"model_type":"RandomForestClassifier","features_count":68}}
+
+$ python tests/e2e/e2e_test.py
+RESULT: 38 passed, 0 failed
+
+Published copies of these images (tags 1.0.0, latest, sha-<commit>) are in GHCR:
+  ghcr.io/babar-malik-18/ieee-cis-fraud-detection-frontend
+  ghcr.io/babar-malik-18/ieee-cis-fraud-detection-backend
+  ghcr.io/babar-malik-18/ieee-cis-fraud-detection-ml-service
