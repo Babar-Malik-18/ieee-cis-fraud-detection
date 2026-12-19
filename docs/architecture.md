@@ -40,7 +40,7 @@ Login throttling therefore keys on the real client address.
 2. `backend-php` then answers `/api/health`.
 3. `frontend` then serves `/nginx-health`.
 
-`docker compose up -d --build --wait` returns only after all three are healthy (about 18 s cold start locally).
+`docker compose up -d --build --wait` returns only after all three are healthy (about 20 s cold start locally).
 
 ## Configuration
 

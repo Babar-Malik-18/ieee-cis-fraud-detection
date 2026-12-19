@@ -123,7 +123,7 @@ cd frontend && npm ci && npx ng serve
 | Angular | `npx ng lint`, `npx tsc -p tsconfig.app.json --noEmit`, `npx ng test --watch=false`, `npx ng build` | 25 tests, lint clean |
 | ML service | `cd ml-service && python -m pytest` | 13 tests |
 | Full stack | `python tests/e2e/e2e_test.py` | 38 checks |
-| Latency | `python tests/e2e/latency_benchmark.py -n 50` | mean 163 ms, p95 188 ms (local) |
+| Latency | `python tests/e2e/latency_benchmark.py -n 50` | mean 143 ms, p95 168 ms (local) |
 
 ## 4. Using the application
 
