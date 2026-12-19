@@ -31,8 +31,8 @@ C_TIERS = "#7c3aed"      # Stage 3: same RF, auto-hold at P >= 0.80
 metrics = ["Accuracy", "Precision", "Recall", "F1-score"]
 stages = [
     ("Stage 1: Darwish et al., IEEE-CIS (Table 11)", C_REPORTED, [93.60, 87.50, 82.00, 84.70]),
-    ("Stage 2: reproduced, block at P \u2265 0.50", C_REPRO, [94.52, 37.03, 80.86, 50.80]),
-    ("Stage 3: with tiers, hold at P \u2265 0.80", C_TIERS, [97.98, 81.10, 55.12, 65.63]),
+    ("Stage 2: Notebook 1, block at P \u2265 0.50", C_REPRO, [94.52, 37.03, 80.86, 50.80]),
+    ("Stage 3: Notebook 2, tiers, hold at P \u2265 0.80", C_TIERS, [97.98, 81.10, 55.12, 65.63]),
 ]
 
 # (b) Operational effect on the test set, % (Stage 1 does not report these)
@@ -77,7 +77,7 @@ ax2.set_title("(b) Operational effect of the tiers (N = 118,108)",
               fontsize=11, fontweight="bold", color="#1e293b")
 ax2.grid(axis="y", color="#e2e8f0", zorder=0)
 handles = [plt.Rectangle((0, 0), 1, 1, color=C_REPRO), plt.Rectangle((0, 0), 1, 1, color=C_TIERS)]
-ax2.legend(handles, ["Stage 2: single threshold", "Stage 3: four tiers"],
+ax2.legend(handles, ["Stage 2: Notebook 1, one threshold", "Stage 3: Notebook 2, four tiers"],
            loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=9)
 
 for ax in (ax1, ax2):
