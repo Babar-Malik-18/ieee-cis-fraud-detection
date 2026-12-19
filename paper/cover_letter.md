@@ -21,7 +21,7 @@ The main findings are:
 
 The manuscript fits *Scientific Reports* because it reproduces and extends a study published in the journal, on a public dataset that the study also used. Bootstrap 95% confidence intervals for the main comparisons all exclude zero. The manuscript reports a precision gap against the reference study and discusses its limitations. Two executed notebooks and the scripts in a public repository reproduce every result. I also deliver the framework as tested, containerized services and measured it on a public cloud instance.
 
-This manuscript has not been published and is not under consideration by another journal. I am the sole author and approve this submission. I declare no competing interests, and the work received no external funding. The dataset is publicly available, and all code is available at https://github.com/Babar-Malik-18/ieee-cis-fraud-detection.
+This manuscript has not been published and is not under consideration by another journal. I am the sole author and approve this submission. I declare no competing interests, and the work received no external funding. The use of an AI assistant for code and text editing is declared in the Methods. The dataset is publicly available, and all code is available at https://github.com/Babar-Malik-18/ieee-cis-fraud-detection.
 
 Thank you for considering this manuscript.
 
