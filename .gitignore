@@ -80,3 +80,6 @@ Thumbs.db
 # compiled manuscript is committed as paper/Journal_Manuscript.pdf
 paper/main.pdf
 paper/build.log
+
+# Notebook outputs (model and test scores; rebuilt by notebooks/01_baseline_reproduction.ipynb)
+notebooks/artifacts/

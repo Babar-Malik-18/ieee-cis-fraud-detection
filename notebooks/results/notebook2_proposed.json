@@ -1,0 +1,48 @@
+{
+  "accuracy": 0.9797981508449893,
+  "precision": 0.8109647561409754,
+  "recall": 0.5511734817323978,
+  "f1": 0.6562950158455776,
+  "roc_auc": 0.9581784583417342,
+  "pr_auc": 0.7172312028344038,
+  "frauds_routed_pct": 96.22550205661747,
+  "legit_hard_blocked": 531,
+  "legit_hard_blocked_pct": 0.46589164290414564,
+  "legit_no_check_pct": 72.2456679096293,
+  "hold_tp": 2278,
+  "hold_fp": 531,
+  "hold_fn": 1855,
+  "hold_tn": 113444,
+  "saabas_max_additivity_error": 5.551115123125783e-16,
+  "latency_ms_mean": 45.29052699996828,
+  "p_k": {
+    "50": 100.0,
+    "100": 100.0,
+    "250": 99.2,
+    "500": 99.0,
+    "1000": 96.8,
+    "2000": 90.45
+  },
+  "tiers": {
+    "LOW": {
+      "txns": 82498,
+      "fraud": 156,
+      "legit": 82342
+    },
+    "MEDIUM": {
+      "txns": 26585,
+      "fraud": 635,
+      "legit": 25950
+    },
+    "HIGH": {
+      "txns": 6216,
+      "fraud": 1064,
+      "legit": 5152
+    },
+    "CRITICAL": {
+      "txns": 2809,
+      "fraud": 2278,
+      "legit": 531
+    }
+  }
+}
