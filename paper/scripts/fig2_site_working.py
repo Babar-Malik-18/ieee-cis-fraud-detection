@@ -1,4 +1,4 @@
-"""Generate paper/figures/fig2_site_working.png (operational workflow of the web platform).
+"""Generate paper/fig2_site_working.png (operational workflow of the web platform).
 
 Run:  python paper/scripts/fig2_site_working.py
 """
@@ -10,7 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[1] / "figures" / "fig2_site_working.png"
+OUT = Path(__file__).resolve().parents[1] / "fig2_site_working.png"
 
 COLUMNS = [
     ("1. Angular 22 SPA (nginx)", "#2563eb", "#eff6ff", [

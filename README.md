@@ -80,13 +80,13 @@ With the tiers, frauds that meet at least one control rise from 78.22 % to 95.14
 **Contributions beyond the base paper:**
 
 - **Explanations.** Saabas tree-path attribution over all 100 trees gives an exact per-transaction breakdown: P(fraud) = bias + Σ φⱼ.
-- **Risk tiers and actions.** Each transaction gets a LOW / MEDIUM / HIGH / CRITICAL tier, and the tier plus the dominant factors choose the prevention action. On the test set, the share of frauds that meet at least one control rose from 80.86 % to 96.23 %, and hard blocks of legitimate transactions fell by 90.66 %. How many of those frauds the controls would actually stop was not measured.
-- **Speed.** Scoring, explanation and prevention mapping take 41.44 ms per transaction inside the ML service.
+- **Risk tiers and actions.** Each transaction gets a LOW / MEDIUM / HIGH / CRITICAL tier, and the tier plus the dominant factors choose the prevention action. On the test set, the share of frauds that meet at least one control rose from 78.22 % to 95.14 %, and hard blocks of legitimate transactions fell by 90.58 % (5,086 to 479). How many of those frauds the controls would actually stop was not measured.
+- **Speed.** Scoring, explanation and prevention mapping take 46.77 ms per transaction in process (mean of 500 test transactions, Notebook 2).
 - **Deployment.** The model is shipped as a reproducible three-service system, covered in the rest of this README and in the manuscript section *System Architecture, DevOps Pipeline & Reproducibility*.
 
 ## 2. Architecture
 
-![DevOps pipeline and runtime topology](paper/figures/fig8_devops_pipeline.png)
+![DevOps pipeline and runtime topology](paper/fig8_devops_pipeline.png)
 
 | Service | Folder | Technology | Address on `fraud-net` (172.28.0.0/24) | Exposure |
 |---|---|---|---|---|
@@ -150,7 +150,7 @@ cd frontend && npm ci && npx ng serve
 | Angular | `npx ng lint`, `npx tsc -p tsconfig.app.json --noEmit`, `npx ng test --watch=false`, `npx ng build` | 25 tests, lint clean |
 | ML service | `cd ml-service && python -m pytest` | 13 tests |
 | Full stack | `python tests/e2e/e2e_test.py` | 38 checks |
-| Latency | `python tests/e2e/latency_benchmark.py -n 50` | mean 143 ms, p95 168 ms (local) |
+| Latency | `python tests/e2e/latency_benchmark.py -n 50` | mean 145.5 ms, p95 170.8 ms (local) |
 
 ## 4. Using the application
 
@@ -275,7 +275,7 @@ deploy/aws/         provision-ec2.sh, user-data.sh, deploy.sh
 deploy/tls/         Caddyfile for the optional HTTPS edge
 .github/workflows/  backend-ci, frontend-ci, ml-service-ci, integration-e2e
 tests/e2e/          e2e_test.py (quality gate), latency_benchmark.py
-paper/              main.tex (Springer Nature sn-jnl), figures/, scripts/, metrics/, compiled PDF
+paper/              main.tex (Springer Nature sn-jnl), figure PNGs, scripts/, metrics/, compiled PDF
 docs/               API & architecture notes, UI and CI screenshots, evidence/ (compose output), assignment brief, journal template
 compose.yaml        3 services on the custom bridge network fraud-net
 compose.tls.yaml    optional Caddy HTTPS overlay
@@ -284,7 +284,7 @@ compose.tls.yaml    optional Caddy HTTPS overlay
 
 ## 9. Manuscript
 
-**Compiled PDF: [paper/Journal_Manuscript.pdf](paper/Journal_Manuscript.pdf)** (LaTeX source: [paper/main.tex](paper/main.tex), bibliography [paper/sn-bibliography.bib](paper/sn-bibliography.bib), figures in [paper/figures/](paper/figures/)).
+**Compiled PDF: [paper/Journal_Manuscript.pdf](paper/Journal_Manuscript.pdf)** (LaTeX source: [paper/main.tex](paper/main.tex), references included in `main.tex`, figure PNGs next to it in [paper/](paper/)).
 
 | | |
 |---|---|
@@ -296,7 +296,7 @@ compose.tls.yaml    optional Caddy HTTPS overlay
 
 Suggested citation: B. Malik, "An Explainable Multi-Layer Fraud Detection and Prevention Framework for Imbalanced E-Commerce Transactions", manuscript prepared for *Scientific Reports*, 2026. Source: https://github.com/Babar-Malik-18/ieee-cis-fraud-detection
 
-To edit in Overleaf, upload `paper/overleaf_bundle.zip` as a new project (steps in [paper/OVERLEAF_GUIDE.md](paper/OVERLEAF_GUIDE.md)). The section *System Architecture, DevOps Pipeline & Reproducibility* documents the pipeline and reports measured operational metrics. EC2 measurements are only added after the deployment has actually been run.
+To edit in Overleaf, upload `paper/overleaf_bundle.zip` as a new project (steps in [paper/OVERLEAF_GUIDE.md](paper/OVERLEAF_GUIDE.md)). The manuscript follows the template manual for Nature Portfolio journals: unstructured abstract under 200 words; Introduction, Results, Discussion and Methods; about 2,000 words of main text with 8 display items; no footnotes; supplementary material in an appendix. The Methods subsection *System Architecture, DevOps Pipeline & Reproducibility* documents the pipeline and reports measured operational metrics. EC2 measurements are only added after the deployment has actually been run.
 
 Rebuild the PDF without a local LaTeX install:
 
