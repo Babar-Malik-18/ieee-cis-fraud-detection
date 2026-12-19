@@ -183,12 +183,14 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
 
       - name: Redeploy the tested commit
+        # Runs as the login user, who owns the checkout and .env and is in the docker group.
+        # Running as root would make git refuse the repo (dubious ownership) and leave root-owned files.
         env:
           EC2_HOST: ${{ vars.EC2_HOST }}
           EC2_USER: ${{ vars.EC2_USER || 'ubuntu' }}
         run: |
           ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=yes "$EC2_USER@$EC2_HOST" \
-            "sudo bash /opt/fraud-detection/deploy/aws/deploy.sh '$GITHUB_SHA'"
+            "bash /opt/fraud-detection/deploy/aws/deploy.sh '$GITHUB_SHA'"
 
       - name: Verify public endpoint
         env:
