@@ -96,6 +96,15 @@ python tests/e2e/e2e_test.py               # 38 end-to-end checks against http:/
 
 Open **http://localhost:8080**, create an analyst account and analyse transactions.
 
+Captured output of `docker compose ps`, the image tags, the `fraud-net` addresses and the health check is in [docs/evidence/docker-compose-ps.txt](docs/evidence/docker-compose-ps.txt):
+
+```text
+NAME                IMAGE                               STATUS                    PORTS
+fraud-backend-php   fraud-detection/backend-php:1.0.0   Up 18 seconds (healthy)   127.0.0.1:8000->80/tcp
+fraud-frontend      fraud-detection/frontend:1.0.0      Up 12 seconds (healthy)   0.0.0.0:8080->80/tcp
+fraud-ml-service    fraud-detection/ml-service:1.0.0    Up 27 seconds (healthy)   5000/tcp
+```
+
 Images are tagged `${IMAGE_PREFIX}/<service>:${APP_VERSION}`, for example `fraud-detection/frontend:1.0.0`. Stop the stack with `docker compose down` (add `-v` to also delete the SQLite volume).
 
 <details>
@@ -157,12 +166,16 @@ If any E2E check fails, images are not published and nothing is deployed (`needs
 **Evidence**
 
 - Each run uploads its reports as artifacts: JUnit, coverage, E2E log, compose logs and Ansible logs.
-- Local evidence already in the repo: [ansible/logs/](ansible/logs/), [paper/metrics/local_compose_latency.json](paper/metrics/local_compose_latency.json) and [docs/screenshots/](docs/screenshots/).
-- CI screenshots go in `docs/screenshots/ci/` once the workflows have run on GitHub:
-  - `backend-ci.png`
-  - `frontend-ci.png`
-  - `ml-service-ci.png`
-  - `integration-e2e.png`
+- Local evidence already in the repo: [ansible/logs/](ansible/logs/), [paper/metrics/local_compose_latency.json](paper/metrics/local_compose_latency.json), [docs/evidence/](docs/evidence/) and [docs/screenshots/](docs/screenshots/).
+- Green runs on `main`, captured from the public [Actions page](https://github.com/Babar-Malik-18/ieee-cis-fraud-detection/actions) on 19 December 2026:
+
+| Backend CI (PHP) | Frontend CI (Angular) |
+|---|---|
+| ![backend-ci.yml run](docs/screenshots/ci/backend-ci.png) | ![frontend-ci.yml run](docs/screenshots/ci/frontend-ci.png) |
+| **ML Service CI (Python)** | **Integration & E2E Quality Gate** |
+| ![ml-service-ci.yml run](docs/screenshots/ci/ml-service-ci.png) | ![integration-e2e.yml run](docs/screenshots/ci/integration-e2e.png) |
+
+The gate run shows the order of the jobs: E2E tests and Ansible pass, then the images are published, and `deploy-ec2` is skipped until an EC2 host is configured. [docs/screenshots/ci/actions-overview.png](docs/screenshots/ci/actions-overview.png) lists all runs on `main`, including one earlier failed publish run that was fixed in the next commit.
 
 ## 6. Ansible configuration management
 
@@ -241,7 +254,7 @@ deploy/tls/         Caddyfile for the optional HTTPS edge
 .github/workflows/  backend-ci, frontend-ci, ml-service-ci, integration-e2e
 tests/e2e/          e2e_test.py (quality gate), latency_benchmark.py
 paper/              main.tex (Springer Nature sn-jnl), figures/, scripts/, metrics/, compiled PDF
-docs/               API & architecture notes, screenshots, assignment brief, journal template
+docs/               API & architecture notes, UI and CI screenshots, evidence/ (compose output), assignment brief, journal template
 compose.yaml        3 services on the custom bridge network fraud-net
 compose.tls.yaml    optional Caddy HTTPS overlay
 .env.example        configuration template (copy to .env)
@@ -249,7 +262,19 @@ compose.tls.yaml    optional Caddy HTTPS overlay
 
 ## 9. Manuscript
 
-The paper uses the Springer Nature `sn-jnl` template (`sn-nature` reference style) and is in [paper/](paper/). The section *System Architecture, DevOps Pipeline & Reproducibility* documents the pipeline and reports measured operational metrics. EC2 measurements are only added after the deployment has actually been run.
+**Compiled PDF: [paper/Journal_Manuscript.pdf](paper/Journal_Manuscript.pdf)** (LaTeX source: [paper/main.tex](paper/main.tex), bibliography [paper/sn-bibliography.bib](paper/sn-bibliography.bib), figures in [paper/figures/](paper/figures/)).
+
+| | |
+|---|---|
+| Title | *An Explainable Multi-Layer Fraud Detection and Prevention Framework for Imbalanced E-Commerce Transactions* |
+| Author | Babar Malik, Air University, Islamabad |
+| Target journal | *Scientific Reports* (Springer Nature, ISSN 2045-2322), the journal of the base paper |
+| Template | Springer Nature `sn-jnl` class, `sn-nature` reference style |
+| Status | Manuscript prepared; not yet submitted |
+
+Suggested citation: B. Malik, "An Explainable Multi-Layer Fraud Detection and Prevention Framework for Imbalanced E-Commerce Transactions", manuscript prepared for *Scientific Reports*, 2026. Source: https://github.com/Babar-Malik-18/ieee-cis-fraud-detection
+
+To edit in Overleaf, upload `paper/overleaf_bundle.zip` as a new project (steps in [paper/OVERLEAF_GUIDE.md](paper/OVERLEAF_GUIDE.md)). The section *System Architecture, DevOps Pipeline & Reproducibility* documents the pipeline and reports measured operational metrics. EC2 measurements are only added after the deployment has actually been run.
 
 Rebuild the PDF without a local LaTeX install:
 
