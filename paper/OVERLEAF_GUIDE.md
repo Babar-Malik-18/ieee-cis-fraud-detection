@@ -59,7 +59,7 @@ If you ever want to edit or regenerate the conceptual diagrams:
 - **Why is Precision lower than Darwish et al. (2025) Table 11 (37.03% vs. 87.5%)?**
   - Our test set evaluates **all 118,108 rows at the true 3.50% natural fraud prevalence** with `class_weight="balanced"` (27.58:1 penalty), prioritizing high fraud recall (80.86%) before the prevention layers filter alerts.
 - **What changed *after* adding the prevention layers (Dal Pozzolo et al., 2018 + 4-Tier Engine)?**
-  - **Fraud interception rose from 80.86% to 96.23%** (+635 gray-zone frauds caught in the `MEDIUM` tier via Passive 3DS + Push Alert; missed fraud dropped from 19.14% to 3.77%).
+  - **Frauds routed to at least one control rose from 80.86% to 96.23%** (+635 gray-zone frauds sent to Passive 3DS + Push Alert in the `MEDIUM` tier; frauds passed with no control dropped from 19.14% to 3.77%). These are routing figures: the paper does not measure how many the controls would stop.
   - **Hard-block legitimate false positives dropped by 90.66%** (from `5,683` / `4.99%` down to `531` / `0.47%` in the `CRITICAL` tier, where precision reaches **81.10%**).
   - **Top-500 investigator alert precision:** $P_{500} = \mathbf{99.0\%}$ and Card Precision $CP_{500} = \mathbf{98.0\%}$.
   - **In-process latency:** **41.44 ms** per transaction inside the ML service. This covers 100-tree inference, Saabas attribution, risk tiering and prevention recommendations.
