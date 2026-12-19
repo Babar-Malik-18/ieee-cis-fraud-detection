@@ -224,7 +224,11 @@ The idempotency proof is in two saved logs:
 | Memory (4 containers) | 232.7 MiB of 908.6 MiB; ML service 190.6 MiB |
 | Containers | frontend, backend-php, ml-service, caddy: all healthy |
 
-![EC2 instance and security group](docs/screenshots/aws/01-ec2-instance-and-security-group.png)
+| EC2 instance and Security Group inbound rules | Live site on its public HTTPS URL |
+|---|---|
+| ![EC2 instance and security group](docs/screenshots/aws/01-ec2-instance-and-security-group.png) | ![Live site](docs/screenshots/aws/04-site-fraudsense-ai-https.png) |
+| **Instance details** | **`docker compose ps`, latency and memory on the instance** |
+| ![EC2 instance details](docs/screenshots/aws/02-ec2-instance-details.png) | ![Compose, latency and memory on EC2](docs/screenshots/aws/03-ec2-compose-latency-memory.png) |
 
 **Security Group (least privilege):**
 
