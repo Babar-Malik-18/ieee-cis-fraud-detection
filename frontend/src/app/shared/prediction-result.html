@@ -1,80 +1,102 @@
 @let r = result();
-<section class="card results-panel">
-  <div class="result-header" [class.result-fraud]="r.prediction === 'FRAUD'" [class.result-authentic]="r.prediction === 'AUTHENTIC'">
+@let fraud = r.prediction === 'FRAUD';
+<section class="card results-panel reveal" [class.is-fraud]="fraud" [class.is-authentic]="!fraud" aria-label="Model result">
+  <div class="result-header reveal-item" [class.result-fraud]="fraud" [class.result-authentic]="!fraud">
     <div class="result-status-row">
       <div class="prediction-badge">
-        <span class="badge-icon" aria-hidden="true">{{ r.prediction === 'FRAUD' ? '🚨' : '🛡️' }}</span>
-        <span class="badge-text" data-testid="prediction-label">{{ r.prediction }}</span>
+        <span class="verdict-icon"><app-icon [name]="fraud ? 'alert' : 'shieldCheck'" [size]="22" /></span>
+        <div>
+          <span class="eyebrow">Model verdict</span>
+          <span class="badge-text" data-testid="prediction-label">{{ r.prediction }}</span>
+        </div>
       </div>
       <div class="risk-badge" [ngClass]="riskBadgeClass(r.risk_level)" data-testid="risk-level">RISK: {{ r.risk_level }}</div>
     </div>
     <p class="risk-summary-text">{{ r.risk_summary }}</p>
     @if (groundTruth(); as truth) {
       <p class="ground-truth" [class.truth-match]="truth === r.prediction" [class.truth-miss]="truth !== r.prediction">
+        <app-icon [name]="truth === r.prediction ? 'check' : 'x'" [size]="15" />
         Dataset ground truth: <strong>{{ truth }}</strong>
         — model {{ truth === r.prediction ? 'agrees ✔' : 'disagrees ✘' }}
       </p>
     }
   </div>
 
-  <div class="probability-section">
-    <h3>Model Probability Distribution</h3>
-    <div class="meter-container">
+  <div class="probability-section reveal-item">
+    <figure class="gauge" [ngClass]="riskBadgeClass(r.risk_level)" data-testid="probability-gauge">
+      <svg viewBox="0 0 200 112" aria-hidden="true">
+        <path class="gauge-track" d="M 14 100 A 86 86 0 0 1 186 100" pathLength="100" />
+        <path class="gauge-value" d="M 14 100 A 86 86 0 0 1 186 100" pathLength="100" [attr.style]="'stroke-dashoffset: ' + gaugeOffset()" />
+      </svg>
+      <figcaption>
+        <span class="gauge-num">{{ percent(r.fraud_probability) }}</span>
+        <span class="gauge-caption"> fraud probability</span>
+      </figcaption>
+    </figure>
+    <div class="prob-split">
+      <h3>Model probability</h3>
       <div class="meter-labels">
-        <span>Fraud Probability: <strong>{{ percent(r.fraud_probability) }}</strong></span>
-        <span>Authentic: <strong>{{ percent(r.authentic_probability) }}</strong></span>
+        <span><span class="dot dot-fraud"></span>Fraud <strong>{{ percent(r.fraud_probability) }}</strong></span>
+        <span><span class="dot dot-ok"></span>Authentic <strong>{{ percent(r.authentic_probability) }}</strong></span>
       </div>
-      <div class="progress-bar">
+      <div class="progress-bar" aria-hidden="true">
         <div class="progress-fill fraud-fill" [style.width]="percent(r.fraud_probability)"></div>
       </div>
+      <p class="section-subtext">Random Forest vote share across 100 trees, mapped to a calibrated risk tier.</p>
     </div>
   </div>
 
-  <div class="explanation-section">
-    <h3>Why did the model make this prediction?</h3>
-    <p class="section-subtext">Tree-level local feature contributions (Saabas attribution method):</p>
-    <div class="explanation-list">
+  <div class="explanation-section reveal-item">
+    <h3>Why did the model decide this?</h3>
+    <p class="section-subtext">Local feature contributions (Saabas attribution), largest first.</p>
+    <ol class="explanation-list">
       @for (item of r.explanation; track item.feature) {
-        <div class="explanation-card">
+        <li class="explanation-card">
           <div class="exp-header">
             <span class="exp-feature"><code>{{ item.feature }}</code></span>
             <span class="exp-impact" [ngClass]="impactClass(item.impact)">
-              {{ item.impact === 'increases_risk' ? '▲ Increases Fraud Risk' : '▼ Decreases Risk (Protective)' }}
+              <app-icon [name]="item.impact === 'increases_risk' ? 'trendUp' : 'trendDown'" [size]="14" />
+              {{ item.impact === 'increases_risk' ? 'Increases fraud risk' : 'Decreases risk' }}
             </span>
           </div>
+          <div class="contrib-track" aria-hidden="true">
+            <span class="contrib-fill" [ngClass]="impactClass(item.impact)" [style.width]="barWidth(item.contribution)"></span>
+          </div>
           <div class="exp-details">
-            <span>Contribution: <strong>{{ item.contribution > 0 ? '+' : '' }}{{ item.contribution }}</strong></span>
-            <span>Value: <strong>{{ item.value }}</strong></span>
+            <span>Contribution <strong class="num">{{ item.contribution > 0 ? '+' : '' }}{{ item.contribution }}</strong></span>
+            <span>Value <strong class="num">{{ item.value }}</strong></span>
           </div>
           <div class="exp-desc">{{ item.description }}</div>
-        </div>
+        </li>
       } @empty {
-        <p class="section-subtext">No single feature contributed more than 0.5 percentage points.</p>
+        <li class="section-subtext">No single feature contributed more than 0.5 percentage points.</li>
       }
-    </div>
+    </ol>
   </div>
 
-  <div class="prevention-section">
+  <div class="prevention-section reveal-item">
     <div class="prevention-header">
-      <span class="novelty-tag">PROJECT NOVELTY</span>
-      <h3>Recommended Preventive Actions</h3>
+      <span class="prevention-icon"><app-icon name="shield" [size]="18" /></span>
+      <div>
+        <span class="novelty-tag">Project novelty</span>
+        <h3>Recommended preventive actions</h3>
+      </div>
     </div>
-    <p class="section-subtext">Contextual security protocols triggered by the detected risk level and dominant factors:</p>
+    <p class="section-subtext">Protocols triggered by the risk tier and the dominant factors.</p>
     <ul class="recommendations-list">
       @for (rec of r.recommendations; track $index) {
         <li class="rec-item">
-          <span class="rec-bullet" aria-hidden="true">➔</span>
+          <span class="rec-bullet"><app-icon name="arrowRight" [size]="14" /></span>
           <span class="rec-text">{{ rec }}</span>
         </li>
       }
     </ul>
   </div>
 
-  <div class="metadata-footer">
-    <small>
-      <strong>Model:</strong> {{ r.metadata.model }} | <strong>Algorithm:</strong> {{ r.metadata.algorithm }} |
-      <strong>Evaluated Features:</strong> {{ r.metadata.total_features }}
-    </small>
-    <div class="disclaimer-note">{{ r.metadata.disclaimer }}</div>
+  <div class="metadata-footer reveal-item">
+    <span><strong>Model</strong> {{ r.metadata.model }}</span>
+    <span><strong>Algorithm</strong> {{ r.metadata.algorithm }}</span>
+    <span><strong>Features</strong> {{ r.metadata.total_features }}</span>
+    <p class="disclaimer-note">{{ r.metadata.disclaimer }}</p>
   </div>
 </section>

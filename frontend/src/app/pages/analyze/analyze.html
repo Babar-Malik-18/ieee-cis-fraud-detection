@@ -1,24 +1,32 @@
-<main class="dashboard-grid">
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Score a transaction</p>
+    <h1>Analyze</h1>
+    <p class="lede">Fill in the 68 IEEE-CIS features, start from a preset or import your own rows. Every result is saved to your history.</p>
+  </div>
+</header>
+
+<div class="dashboard-grid">
   <section class="card input-panel">
     <div class="card-header">
-      <h2>Transaction Information</h2>
-      <p class="section-desc">Evaluate transactions across 68 authoritative IEEE-CIS features. Results are stored in your history.</p>
+      <h2>Transaction information</h2>
+      <p class="section-desc">Required fields are marked *. Anything you leave untouched keeps the training median.</p>
     </div>
 
     <div class="presets-bar">
-      <span class="preset-label">Quick Test Presets:</span>
-      <button type="button" class="btn-preset" [class.active]="activePreset() === 'authentic'" (click)="loadPreset('authentic')">🛡️ Authentic Sample</button>
-      <button type="button" class="btn-preset" [class.active]="activePreset() === 'custom'" (click)="loadPreset('custom')" data-testid="preset-custom">📥 Your Own Data</button>
-      <button type="button" class="btn-preset" [class.active]="activePreset() === 'fraud'" (click)="loadPreset('fraud')">🚨 High-Risk Fraud Sample</button>
-      <button type="button" class="btn-preset" [class.active]="activePreset() === 'default'" (click)="loadPreset('default')">⚖️ Baseline Medians</button>
-      <a class="btn-preset" routerLink="/transactions">📂 Pick from dataset catalog</a>
+      <span class="preset-label">Start from</span>
+      <button type="button" class="btn-preset" [class.active]="activePreset() === 'authentic'" [attr.aria-pressed]="activePreset() === 'authentic'" (click)="loadPreset('authentic')"><app-icon name="shieldCheck" [size]="15" />Authentic Sample</button>
+      <button type="button" class="btn-preset" [class.active]="activePreset() === 'custom'" [attr.aria-pressed]="activePreset() === 'custom'" (click)="loadPreset('custom')" data-testid="preset-custom"><app-icon name="upload" [size]="15" />Your Own Data</button>
+      <button type="button" class="btn-preset" [class.active]="activePreset() === 'fraud'" [attr.aria-pressed]="activePreset() === 'fraud'" (click)="loadPreset('fraud')"><app-icon name="alert" [size]="15" />High-Risk Fraud Sample</button>
+      <button type="button" class="btn-preset" [class.active]="activePreset() === 'default'" [attr.aria-pressed]="activePreset() === 'default'" (click)="loadPreset('default')"><app-icon name="sliders" [size]="15" />Baseline Medians</button>
+      <a class="btn-preset" routerLink="/transactions"><app-icon name="database" [size]="15" />Pick from dataset catalog</a>
     </div>
 
     @if (activePreset() === 'custom') {
       <section class="custom-panel" aria-labelledby="custom-heading" data-testid="custom-panel">
         <div class="custom-panel-head">
           <h3 id="custom-heading">Test your own transactions</h3>
-          <button type="button" class="link-btn" (click)="downloadTemplate()">⬇ Download CSV template</button>
+          <button type="button" class="link-btn" (click)="downloadTemplate()"><app-icon name="download" [size]="15" />Download CSV template</button>
         </div>
         <p class="section-desc">
           Paste a JSON object / array, or CSV with a header row, using the feature names from the template (case-insensitive).
@@ -30,7 +38,7 @@
           spellcheck="false" placeholder='{"transaction_amt": 799.99, "product_cd": "C", "card4": "visa", "device_type": "mobile"}'></textarea>
         <div class="custom-actions">
           <label class="btn-secondary file-btn">
-            📄 Upload .csv / .json
+            <app-icon name="file" [size]="15" />Upload .csv / .json
             <input type="file" accept=".csv,.json,.txt,text/csv,application/json" (change)="onCustomFile($event)" class="sr-only">
           </label>
           <button type="button" class="btn-secondary" (click)="parseCustom()" [disabled]="!customText.trim()" data-testid="custom-parse">Check data</button>
@@ -41,7 +49,7 @@
         </div>
 
         @if (customError(); as message) {
-          <div class="error-banner" role="alert">⚠️ {{ message }}</div>
+          <div class="error-banner" role="alert"><app-icon name="alert" [size]="16" />{{ message }}</div>
         }
 
         @if (customParsed(); as parsed) {
@@ -55,7 +63,7 @@
             }
           </div>
           @for (w of parsed.warnings.slice(0, 5); track w) {
-            <div class="warn-line">⚠ {{ w }}</div>
+            <div class="warn-line"><app-icon name="alert" [size]="13" />{{ w }}</div>
           }
 
           @if (parsed.rows.length > 1) {
@@ -65,7 +73,7 @@
                 <button type="button" class="btn-secondary" (click)="cancelBatch()">Stop</button>
               } @else {
                 <button type="button" class="btn-analyze compact" (click)="analyzeAll()" data-testid="custom-analyze-all">
-                  🔎 Analyse all {{ parsed.rows.length }} rows
+                  <app-icon name="play" [size]="15" />Analyse all {{ parsed.rows.length }} rows
                 </button>
               }
               <span class="muted">or open a single row in the form from the results table.</span>
@@ -84,12 +92,12 @@
     }
 
     <nav class="form-tabs" aria-label="Feature groups">
-      <button type="button" class="tab-btn" [class.active]="activeTab === 'core'" (click)="setTab('core')">💳 Core & Card</button>
-      <button type="button" class="tab-btn" [class.active]="activeTab === 'identity'" (click)="setTab('identity')">🌐 Digital Identity</button>
-      <button type="button" class="tab-btn" [class.active]="activeTab === 'velocity'" (click)="setTab('velocity')">📊 Behavioral & Counts</button>
-      <button type="button" class="tab-btn" [class.active]="activeTab === 'timing'" (click)="setTab('timing')">⏱️ Deltas (D1-D15)</button>
-      <button type="button" class="tab-btn" [class.active]="activeTab === 'match'" (click)="setTab('match')">🔍 Matches (M1-M9)</button>
-      <button type="button" class="tab-btn" [class.active]="activeTab === 'advanced'" (click)="setTab('advanced')">🛡️ Telemetry (id_01-20)</button>
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'core'" [attr.aria-pressed]="activeTab === 'core'" (click)="setTab('core')">Core &amp; card</button>
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'identity'" [attr.aria-pressed]="activeTab === 'identity'" (click)="setTab('identity')">Digital identity</button>
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'velocity'" [attr.aria-pressed]="activeTab === 'velocity'" (click)="setTab('velocity')">Behaviour &amp; counts</button>
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'timing'" [attr.aria-pressed]="activeTab === 'timing'" (click)="setTab('timing')">Deltas <span class="tab-meta">D1–D15</span></button>
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'match'" [attr.aria-pressed]="activeTab === 'match'" (click)="setTab('match')">Matches <span class="tab-meta">M1–M9</span></button>
+      <button type="button" class="tab-btn" [class.active]="activeTab === 'advanced'" [attr.aria-pressed]="activeTab === 'advanced'" (click)="setTab('advanced')">Telemetry <span class="tab-meta">id_01–20</span></button>
     </nav>
 
     <form class="feature-form" (ngSubmit)="analyzeTransaction()">
@@ -268,12 +276,12 @@
       }
 
       @if (errorMessage(); as message) {
-        <div class="error-banner" role="alert">⚠️ {{ message }}</div>
+        <div class="error-banner" role="alert"><app-icon name="alert" [size]="16" />{{ message }}</div>
       }
 
       <div class="form-actions">
         <button type="submit" class="btn-analyze" [disabled]="isLoading()" data-testid="analyze-submit">
-          @if (isLoading()) { <span class="spinner"></span> }
+          @if (isLoading()) { <span class="spinner"></span> } @else { <app-icon name="activity" /> }
           {{ isLoading() ? 'Analyzing Transaction...' : 'Analyze Transaction Risk' }}
         </button>
       </div>
@@ -300,7 +308,7 @@
       </div>
 
       @if (s.labelled && !batchRunning()) {
-        <table class="data-table confusion" aria-label="Confusion matrix against your labels">
+        <table class="data-table compact confusion" aria-label="Confusion matrix against your labels">
           <thead><tr><th scope="col"></th><th scope="col">Predicted fraud</th><th scope="col">Predicted authentic</th></tr></thead>
           <tbody>
             <tr><th scope="row">Actual fraud</th><td class="cm-good">{{ s.tp }} TP</td><td class="cm-bad">{{ s.fn }} FN</td></tr>
@@ -314,39 +322,50 @@
       }
 
       <div class="table-wrap batch-table">
-        <table class="data-table">
+        <table class="data-table compact stack">
           <thead>
             <tr>
               <th scope="col">Row</th>
               <th scope="col">Amount</th>
-              <th scope="col">Prediction</th>
-              <th scope="col">P(fraud)</th>
-              <th scope="col">Risk</th>
-              <th scope="col">Label</th>
+              <th scope="col">Model verdict</th>
+              <th scope="col">Your label</th>
               <th scope="col"><span class="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>
             @for (r of batchResults(); track r.row.index) {
               <tr>
-                <td>{{ r.row.index }}@if (r.row.reference) { <span class="muted"> · {{ r.row.reference }}</span> }</td>
-                <td>${{ r.row.features['transaction_amt'] }}</td>
+                <td data-label="Row">
+                  <span class="cell-main num">#{{ r.row.index }}</span>
+                  @if (r.row.reference) { <span class="cell-sub num">{{ r.row.reference }}</span> }
+                </td>
+                <td class="num" data-label="Amount">${{ r.row.features['transaction_amt'] }}</td>
                 @if (r.error) {
-                  <td colspan="3" class="cm-bad">{{ r.error }}</td>
+                  <td class="cm-bad">{{ r.error }}</td>
                 } @else if (r.prediction) {
-                  <td><span class="pill" [class.pill-fraud]="r.prediction === 'FRAUD'" [class.pill-ok]="r.prediction === 'AUTHENTIC'">{{ r.prediction }}</span></td>
-                  <td>{{ (r.probability ?? 0) * 100 | number: '1.1-1' }}%</td>
-                  <td><span class="risk-badge small" [ngClass]="riskBadgeClass(r.riskLevel ?? '')">{{ r.riskLevel }}</span></td>
+                  <td data-label="Model verdict">
+                    <span class="pill" [class.pill-fraud]="r.prediction === 'FRAUD'" [class.pill-ok]="r.prediction === 'AUTHENTIC'">{{ r.prediction }}</span>
+                    <span class="cell-sub">
+                      <span class="num">{{ (r.probability ?? 0) * 100 | number: '1.1-1' }}%</span>
+                      · <span class="risk-badge small" [ngClass]="riskBadgeClass(r.riskLevel ?? '')">{{ r.riskLevel }}</span>
+                    </span>
+                  </td>
                 } @else {
-                  <td colspan="3" class="muted">waiting…</td>
+                  <td class="muted">waiting…</td>
                 }
-                <td>
-                  @if (r.row.label === null) { — } @else {
-                    {{ r.row.label ? 'FRAUD' : 'AUTHENTIC' }}
-                    @if (r.prediction) { {{ (r.prediction === 'FRAUD') === (r.row.label === 1) ? '✔' : '✘' }} }
+                <td data-label="Your label">
+                  @if (r.row.label === null) { <span class="muted">—</span> } @else {
+                    <span class="cell-main">{{ r.row.label ? 'FRAUD' : 'AUTHENTIC' }}</span>
+                    @if (r.prediction) {
+                      @if ((r.prediction === 'FRAUD') === (r.row.label === 1)) {
+                        <span class="cell-sub cm-good">✔ match</span>
+                      } @else {
+                        <span class="cell-sub cm-bad">✘ miss</span>
+                      }
+                    }
                   }
                 </td>
-                <td><button type="button" class="link-btn" (click)="loadCustomRow(r.row)">Open in form</button></td>
+                <td class="cell-action"><button type="button" class="link-btn" (click)="loadCustomRow(r.row)">Open</button></td>
               </tr>
             }
           </tbody>
@@ -355,7 +374,7 @@
     </section>
   } @else if (record(); as rec) {
     <div class="result-column">
-      <div class="saved-banner">✔ Result saved as prediction <strong>#{{ rec.id }}</strong>. <a routerLink="/history">Review &amp; decide in History →</a></div>
+      <div class="saved-banner"><app-icon name="check" [size]="16" />Result saved as prediction <strong>#{{ rec.id }}</strong>. <a routerLink="/history">Review &amp; decide in History →</a></div>
       @if (rec.result; as result) {
         <app-prediction-result [result]="result" [groundTruth]="rec.ground_truth" />
       }
@@ -363,17 +382,16 @@
   } @else {
     <section class="card empty-panel">
       <div class="empty-content">
-        <div class="empty-icon" aria-hidden="true">📊</div>
-        <h3>Ready for Risk Analysis</h3>
-        <p>Select a preset or a real record from the dataset catalog, then click <strong>"Analyze Transaction Risk"</strong>. The PHP API forwards
-          the features to the Python ML service and returns:</p>
-        <div class="features-list">
-          <div class="feature-item"><span class="feat-icon" aria-hidden="true">🎯</span><strong>Binary Prediction:</strong> FRAUD vs AUTHENTIC</div>
-          <div class="feature-item"><span class="feat-icon" aria-hidden="true">📈</span><strong>Calibrated Probabilities:</strong> Statistical model confidence</div>
-          <div class="feature-item"><span class="feat-icon" aria-hidden="true">🔍</span><strong>Tree Explainability:</strong> Local feature contribution factors</div>
-          <div class="feature-item"><span class="feat-icon" aria-hidden="true">🛡️</span><strong>Prevention Guidance:</strong> Automated action recommendations</div>
-        </div>
+        <span class="empty-icon" aria-hidden="true"><app-icon name="target" [size]="26" /></span>
+        <h3>Ready for risk analysis</h3>
+        <p>Pick a preset, import your own rows or open a record from the catalog, then press <strong>Analyze Transaction Risk</strong>.</p>
+        <ol class="pipeline" aria-label="What happens when you analyze">
+          <li><span class="step-num">1</span><div><strong>Angular console</strong><span>Validates the 68 features you entered.</span></div></li>
+          <li><span class="step-num">2</span><div><strong>PHP REST API</strong><span>Checks your session and forwards the request.</span></div></li>
+          <li><span class="step-num">3</span><div><strong>Python ML service</strong><span>Random Forest verdict, probability and Saabas explanation.</span></div></li>
+          <li><span class="step-num">4</span><div><strong>Your history</strong><span>Result and preventive actions are saved for review.</span></div></li>
+        </ol>
       </div>
     </section>
   }
-</main>
+</div>

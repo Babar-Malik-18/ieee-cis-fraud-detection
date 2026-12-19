@@ -23,6 +23,7 @@ import {
   FeatureValue,
 } from '../../feature-schema';
 import { PredictionResult, riskBadgeClass } from '../../shared/prediction-result';
+import { Icon } from '../../shared/icon';
 
 type FormTab = 'core' | 'identity' | 'velocity' | 'timing' | 'match' | 'advanced';
 type Preset = 'authentic' | 'fraud' | 'default' | 'catalog' | 'custom';
@@ -44,7 +45,7 @@ export interface BatchRow {
  */
 @Component({
   selector: 'app-analyze',
-  imports: [FormsModule, RouterLink, DecimalPipe, NgClass, UpperCasePipe, PredictionResult],
+  imports: [FormsModule, RouterLink, DecimalPipe, NgClass, UpperCasePipe, PredictionResult, Icon],
   templateUrl: './analyze.html',
 })
 export class Analyze implements OnInit {

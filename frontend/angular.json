@@ -54,6 +54,10 @@
               }
             ],
             "styles": [
+              "@fontsource-variable/space-grotesk/wght.css",
+              "@fontsource-variable/ibm-plex-sans/wght.css",
+              "@fontsource/ibm-plex-mono/400.css",
+              "@fontsource/ibm-plex-mono/500.css",
               "src/styles.css"
             ]
           },
