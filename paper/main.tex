@@ -55,7 +55,7 @@ This study reproduces the Random Forest baseline of Darwish et al.\cite{darwish2
 
 \subsection{Reproduction of the reference baseline}\label{sec_res_baseline}
 
-Table~\ref{tab_bench} compares the results reported by Darwish et al.\cite{darwish2025} with our models, trained on 472,432 transactions and evaluated on 118,108 held-out transactions at the natural 3.50\% fraud rate (Methods). The class-balanced Random Forest reached 94.93\% accuracy, 38.86\% precision, 78.22\% recall, 51.93\% F1-score, a ROC-AUC of 0.9505 and a PR-AUC of 0.6989. Cost-weighted XGBoost on the same features reached 89.96\% accuracy, 23.50\% precision, 82.87\% recall, 36.61\% F1-score, a ROC-AUC of 0.9417 and a PR-AUC of 0.6443 (Supplementary Figs.~\ref{figS_bench}--\ref{figS_cm}). XGBoost found 192 more frauds (3,425 vs. 3,233) but raised more than twice as many false alarms (11,152 vs. 5,086). The Random Forest's train--test gap was 1.01 percentage points in accuracy (95.94\% vs. 94.93\%) and 3.77 points in ROC-AUC (98.82\% vs. 95.05\%).
+Table~\ref{tab_bench} compares the results reported by Darwish et al.\cite{darwish2025} with our models, trained on 472,432 transactions and evaluated on 118,108 held-out transactions at the natural 3.50\% fraud rate (Methods). The class-balanced Random Forest reached 94.93\% accuracy, 38.86\% precision, 78.22\% recall, 51.93\% F1-score, a ROC-AUC of 0.9505 and a PR-AUC of 0.6989. Cost-weighted XGBoost on the same features reached 89.96\% accuracy, 23.50\% precision, 82.87\% recall, 36.61\% F1-score, a ROC-AUC of 0.9417 and a PR-AUC of 0.6443 (Supplementary Figs.~\ref{figS_bench}--\ref{figS_cm}). XGBoost found 192 more frauds (3,425 vs. 3,233) but raised more than twice as many false alarms (11,152 vs. 5,086). The Random Forest's advantage was larger than its sampling uncertainty: 15.3 F1 points (bootstrap 95\% confidence interval 14.7 to 15.9) and 0.0088 in ROC-AUC (0.0073 to 0.0103; Supplementary Table~\ref{tabS_ci}). The Random Forest's train--test gap was 1.01 percentage points in accuracy (95.94\% vs. 94.93\%) and 3.77 points in ROC-AUC (98.82\% vs. 95.05\%).
 
 \begin{table}[h]
 \caption{Results reported by Darwish et al.\cite{darwish2025} and our leakage-free models on the IEEE-CIS test set ($N = 118{,}108$, 3.50\% fraud), with the decision threshold at $P \ge 0.50$. Table~7 values of Darwish et al. were measured on a curated e-commerce dataset and Table~11 values on IEEE-CIS. N/R, not reported; N/M, not measured. Latency for the Random Forest is the time to score one transaction with Saabas attribution and tier assignment (mean of 500); XGBoost was timed only in batch (0.0009~ms per transaction, against 0.0058~ms for the Random Forest).}\label{tab_bench}
@@ -101,7 +101,7 @@ Explanation for each decision & N/R & No & Yes \\
 \end{tabular*}
 \end{table}
 
-The tiers improved every hard-block measure except recall. Holding automatically only in \texttt{CRITICAL} raised precision from 38.86\% to 81.88\%, F1-score from 51.93\% to 63.89\% and accuracy from 94.93\% to 97.93\%, and cut blocked legitimate transactions from 5,086 to 479 (90.58\%). Recall of the hold fell from 78.22\% to 52.38\% because the 1,068 frauds in \texttt{HIGH} are sent to step-up authentication instead of being blocked. The tiers also traded friction for coverage: the share of frauds that met at least one control rose from 78.22\% to 95.14\%, while the share of legitimate transactions with no added check fell from 95.54\% to 71.52\%. Of the legitimate transactions, 24.02\% saw passive 3-D Secure (3DS) and an alert, 4.04\% saw step-up authentication and 0.42\% were held. Supplementary Fig.~\ref{figS_stages} and Supplementary Table~\ref{tabS_before} give the same comparison graphically and in operational terms.
+The tiers improved every hard-block measure except recall. Holding automatically only in \texttt{CRITICAL} raised precision from 38.86\% to 81.88\%, F1-score from 51.93\% to 63.89\% and accuracy from 94.93\% to 97.93\%, and cut blocked legitimate transactions from 5,086 to 479 (90.58\%). The paired bootstrap 95\% confidence intervals of these gains exclude zero: precision +43.0 points (41.7 to 44.4), F1-score +12.0 points (10.7 to 13.3) and frauds routed to a control +16.9 points (15.8 to 18.0). Recall of the hold fell from 78.22\% to 52.38\% because the 1,068 frauds in \texttt{HIGH} are sent to step-up authentication instead of being blocked. The tiers also traded friction for coverage: the share of frauds that met at least one control rose from 78.22\% to 95.14\%, while the share of legitimate transactions with no added check fell from 95.54\% to 71.52\%. Of the legitimate transactions, 24.02\% saw passive 3-D Secure (3DS) and an alert, 4.04\% saw step-up authentication and 0.42\% were held. Supplementary Fig.~\ref{figS_stages} and Supplementary Table~\ref{tabS_before} give the same comparison graphically and in operational terms.
 
 Table~\ref{tab_tiers} shows how the test transactions fall into the tiers, and Fig.~\ref{fig_tiers} shows the class mix per tier and the alert precision for a daily investigator budget $k$. \texttt{CRITICAL} held 52.4\% of all frauds in 2.24\% of traffic, and 71.5\% of legitimate transactions passed straight through. With a single 0.50 threshold, 900 frauds (21.78\%) passed unchecked; the \texttt{MEDIUM} band sent 699 of them to passive 3DS and a cardholder alert, leaving 201 (4.86\%) with no control. Ranking alerts by $P(\text{fraud})$ gave $P_{50} = P_{100} = 100.0\%$, $P_{250} = 99.2\%$, $P_{500} = 98.6\%$, $P_{1000} = 96.5\%$ and $P_{2000} = 89.75\%$. Card precision was 100.0\% up to $k = 250$ cards and 96.0\% at $k = 500$, then fell to 71.1\% at $k = 1{,}000$ and 40.35\% at $k = 2{,}000$. A team that can review about 500 alerts a day would therefore spend nearly all of that effort on real fraud.
 
@@ -216,7 +216,7 @@ Models were evaluated on the 118,108 test transactions with accuracy, precision,
 \begin{equation}
     P_k = \frac{|\{x_i \in A_k : y_i = 1\}|}{k}, \qquad CP_k = \frac{|C_k^+|}{k}, \label{eq_pk}
 \end{equation}
-where $A_k$ is the set of $k$ transactions with the highest $P(\text{fraud} \mid x)$ and $C_k^+$ the set of fraudulent cards among the $k$ cards with the highest score, a card's score being the maximum over its transactions. In-process latency was averaged over 500 test transactions. Notebook~1 (\texttt{notebooks/01\_baseline\_reproduction.ipynb}) builds the features, trains the Random Forest, evaluates the Stage~2 decision and retrains on the original features for the leakage audit; Notebook~2 (\texttt{notebooks/02\_proposed\_framework.ipynb}) loads the same model and evaluates the tiers, $P_k$ and the Saabas attributions. The script \texttt{paper/scripts/clean\_results.py} reproduces the XGBoost results and all figures from the same features.
+where $A_k$ is the set of $k$ transactions with the highest $P(\text{fraud} \mid x)$ and $C_k^+$ the set of fraudulent cards among the $k$ cards with the highest score, a card's score being the maximum over its transactions. In-process latency was averaged over 500 test transactions. Uncertainty was estimated with a nonparametric bootstrap of the test set: 1,000 resamples of the 118,108 transactions drawn with replacement, each measure recomputed from the saved scores, percentile 95\% intervals, and paired differences computed on the same resample (\texttt{paper/scripts/bootstrap\_ci.py}). These intervals cover test-set sampling, not variation from retraining with other seeds or splits. Notebook~1 (\texttt{notebooks/01\_baseline\_reproduction.ipynb}) builds the features, trains the Random Forest, evaluates the Stage~2 decision and retrains on the original features for the leakage audit; Notebook~2 (\texttt{notebooks/02\_proposed\_framework.ipynb}) loads the same model and evaluates the tiers, $P_k$ and the Saabas attributions. The script \texttt{paper/scripts/clean\_results.py} reproduces the XGBoost results and all figures from the same features.
 
 \subsection{System Architecture, DevOps Pipeline \& Reproducibility}\label{sec_m_devops}
 
@@ -403,6 +403,44 @@ Bahnsen et al.\cite{bahnsen2016} & Periodic behaviour and amount ratios & Fewer 
 Van Vlasselaer et al.\cite{vanvlasselaer2015} & Network fraud propagation (APATE) & Captures card and entity compromise & Costly graph computation; no prevention interface \\
 Vanini et al.\cite{vanini2023} & Anomaly detection with economic countermeasures & Links risk scores to loss reduction & No tree-path explanations \\
 This study & Balanced Random Forest, Saabas, four tiers & Leakage-free reproduction; 81.88\% hold precision; 90.58\% fewer blocks & --- \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[h]
+\caption{Bootstrap 95\% confidence intervals on the 118,108 test transactions (1,000 resamples with replacement, percentile intervals; paired differences computed on the same resample). The intervals reflect test-set sampling only; the models were not retrained.}\label{tabS_ci}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}p{0.52\textwidth}rr@{}}
+\toprule%
+Measure & Estimate & 95\% interval \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Random Forest, block at $P \ge 0.50$ (Stage 2)}} \\
+Accuracy (\%) & 94.93 & 94.81 to 95.06 \\
+Precision (\%) & 38.86 & 37.72 to 39.84 \\
+Recall (\%) & 78.22 & 76.98 to 79.55 \\
+F1-score (\%) & 51.93 & 50.78 to 52.90 \\
+ROC-AUC & 0.9505 & 0.9472 to 0.9541 \\
+PR-AUC & 0.6989 & 0.6864 to 0.7123 \\
+\multicolumn{3}{@{}l}{\textit{XGBoost, block at $P \ge 0.50$}} \\
+F1-score (\%) & 36.61 & 35.70 to 37.47 \\
+ROC-AUC & 0.9417 & 0.9380 to 0.9455 \\
+PR-AUC & 0.6443 & 0.6299 to 0.6591 \\
+\multicolumn{3}{@{}l}{\textit{Random Forest with four tiers, hold at $P \ge 0.80$ (Stage 3)}} \\
+Accuracy (\%) & 97.93 & 97.85 to 98.01 \\
+Precision (\%) & 81.88 & 80.33 to 83.42 \\
+Recall (\%) & 52.38 & 50.87 to 53.93 \\
+F1-score (\%) & 63.89 & 62.59 to 65.23 \\
+Frauds routed to a control (\%) & 95.14 & 94.47 to 95.77 \\
+Legitimate transactions with no added check (\%) & 71.52 & 71.27 to 71.76 \\
+Reduction in blocked legitimate transactions (\%) & 90.58 & 89.79 to 91.40 \\
+Alert precision $P_{500}$ (\%) & 98.60 & 97.40 to 99.60 \\
+\multicolumn{3}{@{}l}{\textit{Paired differences}} \\
+Stage 3 $-$ Stage 2, precision (points) & +43.02 & +41.67 to +44.43 \\
+Stage 3 $-$ Stage 2, F1-score (points) & +11.97 & +10.72 to +13.32 \\
+Stage 3 $-$ Stage 2, accuracy (points) & +3.00 & +2.88 to +3.12 \\
+Stage 3 $-$ Stage 2, frauds routed (points) & +16.91 & +15.81 to +18.05 \\
+Random Forest $-$ XGBoost, F1-score (points) & +15.32 & +14.67 to +15.89 \\
+Random Forest $-$ XGBoost, ROC-AUC & +0.0088 & +0.0073 to +0.0103 \\
+Random Forest $-$ XGBoost, PR-AUC & +0.0546 & +0.0479 to +0.0615 \\
 \botrule
 \end{tabular*}
 \end{table}
