@@ -148,7 +148,7 @@ cd frontend && npm ci && npx ng serve
 |---|---|---|
 | PHP API | `composer validate`, `php -l`, `vendor/bin/phpstan analyse` (level 6), `vendor/bin/phpunit` | 36 tests, 0 PHPStan errors |
 | Angular | `npx ng lint`, `npx tsc -p tsconfig.app.json --noEmit`, `npx ng test --watch=false`, `npx ng build` | 25 tests, lint clean |
-| ML service | `cd ml-service && python -m pytest` | 13 tests |
+| ML service | `cd ml-service && python -m pytest` | 12 tests |
 | Full stack | `python tests/e2e/e2e_test.py` | 38 checks |
 | Latency | `python tests/e2e/latency_benchmark.py -n 50` | mean 145.5 ms, p95 170.8 ms (local) |
 
