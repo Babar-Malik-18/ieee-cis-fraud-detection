@@ -15,7 +15,7 @@ It is built, tested and released by GitHub Actions, run with Docker Compose, con
 
 | | |
 |---|---|
-| **Manuscript** | [paper/main.tex](paper/main.tex) · compiled PDF [paper/Journal_Manuscript.pdf](paper/Journal_Manuscript.pdf) · Overleaf steps in [paper/OVERLEAF_GUIDE.md](paper/OVERLEAF_GUIDE.md) |
+| **Manuscript** | [paper/main.tex](paper/main.tex) · compiled PDF [paper/232048-Babar Ali-Research Paper.pdf](<paper/232048-Babar Ali-Research Paper.pdf>) · Overleaf steps in [paper/OVERLEAF_GUIDE.md](paper/OVERLEAF_GUIDE.md) |
 | **Assignment brief** | [docs/assignment/](docs/assignment/) |
 | **Run it locally** | `cp .env.example .env && docker compose up -d --build --wait` then open http://localhost:8080 |
 
@@ -310,7 +310,7 @@ compose.tls.yaml    optional Caddy HTTPS overlay
 
 ## 9. Manuscript
 
-**Compiled PDF: [paper/Journal_Manuscript.pdf](paper/Journal_Manuscript.pdf)** (LaTeX source: [paper/main.tex](paper/main.tex), references included in `main.tex`, figure PNGs next to it in [paper/](paper/)).
+**Compiled PDF: [paper/232048-Babar Ali-Research Paper.pdf](<paper/232048-Babar Ali-Research Paper.pdf>)** (LaTeX source: [paper/main.tex](paper/main.tex), references included in `main.tex`, figure PNGs next to it in [paper/](paper/)).
 
 | | |
 |---|---|

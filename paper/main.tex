@@ -1,52 +1,77 @@
-%Version 3.1 December 2024
-% Springer Nature LaTeX template (sn-jnl), Nature Portfolio style, prepared for Scientific Reports.
-% Structure follows the base paper (Darwish et al., Sci. Rep. 15, 17983, 2025): Introduction, Related work,
-% The proposed model, Evaluation parameters, Experimental results, Conclusions.
-% Writing guide followed: Research_Paper_Mistakes_Guide.pdf (12-page limit for the main paper, 30 verified
-% references in order of first appearance, at most 2 citations per paragraph, exactly 2 system diagrams).
-% Layout: the template is used unchanged except for the text block, which is widened to the
-% single-column Scientific Reports page of the base paper (17 cm x 24.5 cm on A4) so that the main
-% paper fits the 12-page limit. Remove the geometry line to return to the default sn-jnl page.
+% Manuscript for Scientific Reports. The layout follows the published article format of the base
+% paper (Darwish et al., Sci. Rep. 15, 17983, 2025): left-aligned sans-serif title block, unheaded
+% Introduction, bold sans-serif headings, superscript citations, captions below tables and figures,
+% and the back-matter order Data availability, References, Author contributions, Funding, Declarations.
+% Writing guide followed: Research_Paper_Mistakes_Guide.pdf (12-page limit for the main paper, about
+% 800 words of Introduction, 1500-2000 words of Related work, 30 verified references numbered in order
+% of first appearance, at most 2 citations per paragraph, exactly 2 system diagrams, glossary).
+\documentclass[10pt,a4paper]{article}
 
-\documentclass[pdflatex,sn-nature]{sn-jnl}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\renewcommand{\sfdefault}{phv}% sans-serif headings, as in the journal layout
+\usepackage[a4paper,textwidth=17cm,textheight=24.5cm,centering,headsep=14pt,footskip=24pt]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[title]{appendix}
+\usepackage[super,sort]{natbib}
+\usepackage{titlesec}
+\usepackage[labelfont={bf,sf},labelsep=period,font=small,skip=5pt]{caption}
+\usepackage{marvosym}
+\usepackage{xurl}% URLs may break at any character, so none runs into the margin
+\definecolor{linkblue}{RGB}{0,84,159}
+\definecolor{headgray}{RGB}{217,217,217}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue]{hyperref}
+\usepackage{fancyhdr}
+\urlstyle{same}
 
-%%%% Standard Packages (as in sn-article.tex)
-\usepackage{graphicx}%
-\usepackage{multirow}%
-\usepackage{amsmath,amssymb,amsfonts}%
-\usepackage{amsthm}%
-\usepackage{mathrsfs}%
-\usepackage[title]{appendix}%
-\usepackage{xcolor}%
-\usepackage{textcomp}%
-\usepackage{manyfoot}%
-\usepackage{booktabs}%
-\usepackage{array}%
-\usepackage{algorithm}%
-\usepackage{algorithmicx}%
-\usepackage{algpseudocode}%
-\usepackage{listings}%
-%%%%
-\geometry{a4paper,textwidth=17cm,textheight=24.5cm,centering,headsep=14pt,footskip=24pt}% base-paper text block
+% Headings: unnumbered, bold sans-serif; subheadings bold italic sans-serif
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\sffamily\bfseries\large}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titleformat{\subsection}{\sffamily\bfseries\itshape\normalsize}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\newcommand{\bmhead}[1]{\par\vspace{6pt}\noindent{\sffamily\bfseries\large #1}\par\vspace{3pt}\noindent\ignorespaces}
+\newcommand{\bmsubhead}[1]{\par\vspace{4pt}\noindent{\sffamily\bfseries #1}\par\vspace{2pt}\noindent\ignorespaces}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\refname}{References}
+\renewcommand{\bibnumfmt}[1]{#1.}
+\setlength{\bibsep}{0.1em}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 4pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.12}
 
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\sffamily\small Manuscript prepared for \emph{Scientific Reports}}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[L]{\sffamily\small Manuscript prepared for \emph{Scientific Reports}}\fancyfoot[R]{\sffamily\small\thepage}\renewcommand{\headrulewidth}{0pt}}
 \raggedbottom
-\unnumbered% Nature Portfolio articles use unnumbered headings
 
 \begin{document}
 
-\title[Explainable Multi-Layer Fraud Detection and Prevention]{An Explainable Multi-Layer Fraud Detection and Prevention Framework for Imbalanced E-Commerce Transactions}
-
-\author*[1]{\fnm{Babar} \sur{Malik}}\email{ambabar72@gmail.com}
-
-\affil*[1]{\orgname{Air University}, \orgaddress{\city{Islamabad}, \country{Pakistan}}}
-
-\abstract{Card-not-present fraud detection has to cope with rare fraud, unexplained scores and a single blocking threshold that either misses fraud or blocks legitimate customers. This research applied the Random Forest, a reference learner of a recent Scientific Reports study, to all 590,540 IEEE-CIS transactions (3.50\% fraud), removed target leakage found in the engineered aggregates of a public feature set, and extended the model with exact Saabas explanations and four risk tiers, each linked to a prevention control. On 118,108 held-out transactions, the leakage-free Random Forest reached 94.93\% accuracy, 78.22\% recall and a ROC-AUC of 0.9505, but only 38.86\% precision at a 0.50 threshold, below the 87.5\% that the base study reported for its hybrid model on the same dataset. With the tiers, automatic blocking kept the 81.88\% precision of its 0.80 cut-off, while the share of frauds that met at least one control rose to 95.14\%, against 78.22\% for a 0.50 threshold and 52.38\% for a 0.80 threshold; blocked legitimate transactions fell by 90.58\% against the 0.50 threshold. The framework ran as three tested, containerized services on a cloud host.}
-
-\keywords{Fraud detection, Imbalanced classification, Random Forest, Explainability, Data leakage, Risk-based prevention}
-
-\maketitle
-
-\section{Introduction}\label{sec_intro}
+\begingroup
+\setlength{\leftskip}{2.6cm}
+\raggedright
+{\sffamily\bfseries\fontsize{21}{25.5}\selectfont An Explainable Multi-Layer Fraud Detection and Prevention Framework for Imbalanced E-Commerce Transactions\par}
+\vspace{10pt}
+{\sffamily\bfseries\normalsize Babar Malik\textsuperscript{1\,\Letter}\par}
+\vspace{10pt}
+{\sffamily\bfseries\small\linespread{1.12}\selectfont Card-not-present fraud detection has to cope with rare fraud, unexplained scores and a single blocking threshold that either misses fraud or blocks legitimate customers. This research applied the Random Forest, a reference learner of a recent Scientific Reports study, to all 590,540 IEEE-CIS transactions (3.50\% fraud), removed target leakage found in the engineered aggregates of a public feature set, and extended the model with exact Saabas explanations and four risk tiers, each linked to a prevention control. On 118,108 held-out transactions, the leakage-free Random Forest reached 94.93\% accuracy, 78.22\% recall and a ROC-AUC of 0.9505, but only 38.86\% precision at a 0.50 threshold, below the 87.5\% that the base study reported for its hybrid model on the same dataset. With the tiers, automatic blocking kept the 81.88\% precision of its 0.80 cut-off, while the share of frauds that met at least one control rose to 95.14\%, against 78.22\% for a 0.50 threshold and 52.38\% for a 0.80 threshold; blocked legitimate transactions fell by 90.58\% against the 0.50 threshold. The framework ran as three tested, containerized services on a cloud host.\par}
+\vspace{10pt}
+{\sffamily\small\textbf{Keywords}\enspace Fraud detection, Imbalanced classification, Random Forest, Explainability, Data leakage, Risk-based prevention\par}
+\endgroup
+\vspace{12pt}
+{\renewcommand{\thefootnote}{}\footnotetext{\textsuperscript{1}Air University, Islamabad, Pakistan. \Letter email: \href{mailto:ambabar72@gmail.com}{ambabar72@gmail.com}}}
 
 Online merchants and card issuers approve millions of card-not-present payments every day, and each approval is a chance for a fraudster who holds stolen card details. Machine learning now forms the core of most fraud detection systems (FDS), which score a transaction before the payment is authorized\cite{dastidar2024}. A deployed FDS, however, works under conditions that offline benchmarks rarely reproduce: frauds are few, investigators can review only a limited number of alerts each day, and every decision has to be justified to an analyst or a customer\cite{dalpozzolo2018}. A model that scores well on a test set can still fail in such a system if its errors fall on the wrong customers or if nobody can tell why a transaction was stopped.
 
@@ -54,11 +79,11 @@ The first difficulty is class imbalance. Frauds are a small minority of card tra
 
 The second difficulty is explanation. Tree ensembles such as the Random Forest\cite{breiman2001} handle mixed, partly missing transaction features well, but a forest of a hundred deep trees gives no reason for its score. A fraud analyst who reviews an alert needs to know which behaviour raised the risk and which attributes lowered it. Saabas\cite{saabas2014} showed that a tree prediction can be split exactly into per-feature contributions by following the decision path of the transaction. The method adds little computation, so it can run for every scored transaction and not only for a sample.
 
-The third difficulty is the gap between a score and an action. Many of the studies reviewed in the Related work report a binary label at a probability of 0.50. In payment operations, a score is instead mapped to a graded response: approval without friction, a passive authentication check, a step-up challenge or a hold for manual review. A single threshold collapses these options into two. It blocks legitimate customers whose score lies just above the cut-off and lets frauds just below it pass with no check at all. The model's task is to rank transactions by risk; a separate decision layer should decide how much friction each transaction receives, and that layer is rarely evaluated together with the model.
+The third difficulty is the gap between a score and an action. Studies that report accuracy, precision and recall usually classify at a single probability threshold. In payment operations, a score is instead mapped to a graded response: approval without friction, a passive authentication check, a step-up challenge or a hold for manual review. A single threshold collapses these options into two. It blocks legitimate customers whose score lies just above the cut-off and lets frauds just below it pass with no check at all. The model's task is to rank transactions by risk; a separate decision layer should decide how much friction each transaction receives, and that layer is rarely evaluated together with the model.
 
 A fourth, less visible difficulty concerns the data pipeline. Public fraud benchmarks are often used through shared, preprocessed feature sets, in which aggregates such as a card's historical fraud rate may be computed over the whole dataset. Such features carry information from the test labels into training, a form of target leakage that inflates measured performance\cite{kaufman2012}. During this research, two engineered fraud-rate features in a public feature set built on the IEEE-CIS data\cite{ieeecis2019} were found to encode the labels of the test transactions, and four other aggregates were computed over test rows. The effect of such leakage is seldom measured, because measuring it requires rebuilding every affected feature from training rows only and retraining the model.
 
-This research applied the Random Forest, the reference learner in the base paper's benchmark, to all 590,540 IEEE-CIS transactions after removing that leakage, and extended it into an explainable, multi-layer detection and prevention framework. The classifier is kept standard, so the contribution lies in the data pipeline and the decision layer and not in a new classifier. Fig.~\ref{fig_overview} gives an introductory view: the same model score either feeds one blocking threshold or four risk tiers, each with an explanation and a prevention control. The research addresses three questions:
+This research applied the Random Forest, the reference learner in the base paper's benchmark, to all 590,540 IEEE-CIS transactions after removing that leakage, and extended it into an explainable, multi-layer detection and prevention framework. The classifier is kept standard, so the contribution lies in the data pipeline and the decision layer and not in a new classifier. Fig.~\ref{fig_overview} gives an introductory view: the same model score either feeds one blocking threshold or four risk tiers, each with an explanation and a prevention control. This research addressed three questions:
 \begin{itemize}
 \item \textbf{RQ1.} Does a leakage-free Random Forest reach the IEEE-CIS results reported for the base paper's hybrid model when it is evaluated on the full data at its natural fraud rate?
 \item \textbf{RQ2.} Does leakage prevention change the performance of the proposed model?
@@ -77,21 +102,21 @@ The contributions are a leakage-free evaluation of the base paper's reference le
 
 \subsection{Fraud detection models}
 
-Early comparative studies established tree ensembles as strong baselines for card fraud. Bhattacharyya et al.\cite{bhattacharyya2011} compared logistic regression, support vector machines and Random Forests on real card transactions from an international card operation and reported the strongest overall results for Random Forests. Awoyemi et al.\cite{awoyemi2017} compared naive Bayes, $k$-nearest neighbours and logistic regression on 284,807 European card transactions after hybrid under- and oversampling, with accuracies of 97.92\%, 97.69\% and 54.86\%. Both studies measured performance on transaction-level labels and did not consider what action follows a positive prediction.
+Early comparative studies established tree ensembles as strong baselines for card fraud. Bhattacharyya et al.\cite{bhattacharyya2011} compared logistic regression, support vector machines and Random Forests on real card transactions from an international card operation and reported the strongest overall results for Random Forests. Awoyemi et al.\cite{awoyemi2017} compared naive Bayes, $k$-nearest neighbours and logistic regression on 284,807 European card transactions after hybrid under- and oversampling, with accuracies of 97.92\%, 97.69\% and 54.86\%.
 
-Gradient boosting later became the most common choice for large tabular fraud data. Chen and Guestrin\cite{chen2016} introduced XGBoost, a scalable tree-boosting system with sparsity-aware split finding, which handles the many missing values of transaction records. Taha and Malebary\cite{taha2020} tuned a light gradient boosting machine with Bayesian hyperparameter optimization on two public card datasets and reported 98.40\% accuracy, 97.34\% precision, an F1-score of 56.95\% and an AUC of 0.9288. The gap between its precision and its F1-score shows how strongly accuracy and precision can hide low recall on imbalanced data.
+Gradient boosting later became the most common choice for large tabular fraud data. Chen and Guestrin\cite{chen2016} introduced XGBoost, a scalable tree-boosting system with sparsity-aware split finding, which handles the many missing values of transaction records. Taha and Malebary\cite{taha2020} tuned a light gradient boosting machine with Bayesian hyperparameter optimization on two public card datasets and reported 98.40\% accuracy, 97.34\% precision, an F1-score of 56.95\% and an AUC of 0.9288.
 
 Deep learning has also been applied to the same task. Alarfaj et al.\cite{alarfaj2022} compared classical learners with convolutional neural networks on the European card benchmark and reported 99.9\% accuracy, 85.71\% F1-score, 93\% precision and an AUC of 0.98 for their best network. Jurgovsky et al.\cite{jurgovsky2018} framed fraud detection as sequence classification with long short-term memory (LSTM) networks over each card's transaction history. Compared with a Random Forest, the LSTM improved detection for card-present transactions, and both models benefited strongly from manually aggregated features.
 
-Studies on the IEEE-CIS data, which this research also uses, are fewer and differ in their unit of prediction. Nguyen et al.\cite{nguyen2022} labelled a whole card as fraudulent once any of its transactions was fraud, separated old and new users, and trained CatBoost and a deep neural network on the two groups, reaching AUC values of 0.97 and 0.84. The base paper\cite{darwish2025} evaluated its hybrid system on transaction-level IEEE-CIS labels. Neither study reported an explanation for individual decisions or a prevention policy built on the score.
+Studies on the IEEE-CIS data, which this research also uses, are fewer and differ in their unit of prediction. Nguyen et al.\cite{nguyen2022} labelled a whole card as fraudulent once any of its transactions was fraud, separated old and new users, and trained CatBoost and a deep neural network on the two groups, reaching AUC values of 0.97 and 0.84. The base paper\cite{darwish2025} reported results for its hybrid system on the IEEE-CIS data. Neither study reported an explanation for individual decisions or a prevention policy built on the score.
 
 \subsection{Class imbalance and sampling}
 
 Class imbalance is the most widely discussed difficulty in fraud detection. Chawla et al.\cite{chawla2002} proposed SMOTE, which creates synthetic minority samples by interpolating between a minority record and its nearest minority neighbours. He and Garcia\cite{he2009} reviewed sampling, cost-sensitive learning and ensemble methods for imbalanced data and argued that evaluation should rely on precision, recall and curve-based measures, because accuracy rewards the majority class.
 
-The base paper\cite{darwish2025} replaced SMOTE with Artificial Bee Colony sampling, a swarm-based search that generates synthetic fraud samples. Rule-based filters remove obvious cases, $k$-means clustering forms the first classification level and an ABC-based classifier the second, and a $k$-nearest-neighbour classifier compares each new transaction profile with the cardholder's stored profile. The study used a real set of 1,027 e-commerce transactions from 99 customers and a synthetic set of 100,000 transactions. In its benchmark table, which does not state the dataset, this hybrid reached 95.0\% accuracy, 92.0\% precision, 93.5\% recall and an AUC of 0.97, against 88.0\% accuracy and an AUC of 0.89 for a standalone Random Forest. Run on the IEEE-CIS data without augmentation, the model reached 93.6\% accuracy and 87.5\% precision.
+The base paper\cite{darwish2025} replaced SMOTE with Artificial Bee Colony sampling, a swarm-based search that generates synthetic fraud samples. Rule-based filters removed obvious cases, $k$-means clustering formed the first classification level and an ABC-based classifier the second, and a $k$-nearest-neighbour classifier compared each new transaction profile with the cardholder's stored profile. The study used a real set of 1,027 e-commerce transactions from 99 customers and a synthetic set of 100,000 transactions. In its benchmark table, which does not state the dataset, this hybrid reached 95.0\% accuracy, 92.0\% precision, 93.5\% recall and an AUC of 0.97, against 88.0\% accuracy and an AUC of 0.89 for a standalone Random Forest. Run on the IEEE-CIS data without augmentation, the model reached 93.6\% accuracy and 87.5\% precision.
 
-Sampling changes the class ratio of the training set but leaves the question of what to do with the score unchanged. Cost-sensitive weighting is a simpler alternative for tree ensembles. Class weights scale each training error by the inverse class frequency, so the model sees fraud as important without new records. This research uses class weights for the Random Forest and a positive-class weight for the XGBoost comparison model, so that both models are trained on the real records only.
+Sampling changes the class ratio of the training set but leaves the question of what to do with the score unchanged. Cost-sensitive weighting is a simpler alternative for tree ensembles. Class weights scale each training error by the inverse class frequency, so the model sees fraud as important without new records.
 
 \subsection{Feature engineering for transaction data}
 
@@ -99,7 +124,7 @@ The features that describe a card's behaviour matter at least as much as the cla
 
 Relations between cards and merchants are a further source of signal. Van Vlasselaer et al.\cite{vanvlasselaer2015} combined recency, frequency and monetary features with network features that spread a time-dependent suspiciousness score through the graph of card holders and merchants, and their combined models reached AUC values above 0.98. Carcillo et al.\cite{carcillo2021} added unsupervised outlier scores, computed at several levels of granularity, as inputs to a supervised classifier and reported a gain in detection accuracy on real annotated card data.
 
-The IEEE-CIS feature set used in this research contains comparable groups: counting features over cards and addresses, time deltas between related transactions, matching flags and aggregates per card and per e-mail domain. The most informative of these aggregates, a card's historical fraud rate, is also the easiest to leak, because it is computed directly from the labels. Its construction therefore receives particular attention in the methodology.
+The IEEE-CIS feature set used in this research contains comparable groups: counting features over cards and addresses, time deltas between related transactions, matching flags and aggregates per card and per e-mail domain. The most informative of these aggregates, a card's historical fraud rate, is also the easiest to leak, because it is computed directly from the labels.
 
 \subsection{Explainable machine learning}
 
@@ -107,7 +132,7 @@ Explanation methods for complex models fall into model-agnostic and model-specif
 
 For tree ensembles, path-based attribution is exact and fast. The method of Saabas\cite{saabas2014} credits each change in the predicted class probability along a decision path to the feature used at that split, so that the forest bias plus all contributions equals the prediction. Lundberg et al.\cite{lundberg2020} later computed exact Shapley values for trees in polynomial time with TreeExplainer and showed that path-based attributions can be inconsistent, because they depend on the order of splits in a tree.
 
-In fraud detection, explanation has a practical role at the point of review. Psychoula et al.\cite{psychoula2021} examined explanation methods for real-time fraud detection, including the choice of background data and the run-time cost on supervised and unsupervised models. Their study shows that run time is a practical constraint when explanations are produced during authorization. This research therefore uses the fast, exact Saabas attribution and reports its known limitation.
+In fraud detection, explanation has a practical role at the point of review. Psychoula et al.\cite{psychoula2021} examined explanation methods for real-time fraud detection, including the choice of background data and the run-time cost on supervised and unsupervised models. Because each transaction must be explained during review, this research uses the fast, exact Saabas attribution and reports its known limitation.
 
 \subsection{From detection to prevention}
 
@@ -127,11 +152,11 @@ Reproducibility also depends on how the model is delivered. Shahin et al.\cite{s
 
 \subsection{Summary of research gaps}
 
-Three gaps recur across the reviewed studies. First, most results are reported as accuracy, precision and recall at one threshold, often on resampled or curated data, so the reader cannot see how the model would behave at a real fraud rate or under a fixed review capacity. Second, explanation and prevention are studied apart: explanation work rarely connects a factor to a control, and prevention work rarely tells the analyst why a transaction was stopped. Third, few fraud studies audit their own features for target leakage, even though aggregates over cards and e-mail domains are among the strongest predictors. This research addresses the three gaps on one public benchmark, with one model and one evaluation protocol, so that each change can be measured against the same baseline.
+Three gaps recur across the reviewed studies. First, most results are reported as accuracy, precision and recall at one threshold, often on resampled or curated data, so the reader cannot see how the model would behave at a real fraud rate or under a fixed review capacity. Second, explanation and prevention are studied apart: explanation work rarely connects a factor to a control, and prevention work rarely tells the analyst why a transaction was stopped. Third, few fraud studies audit their own features for target leakage, even though aggregates over cards and e-mail domains are among the strongest predictors. This research addresses the three gaps on one public benchmark with one model and one evaluation protocol.
 
 \section{The proposed model}\label{sec_method}
 
-The proposed model separates offline training from online scoring and prevention (Fig.~\ref{fig_method}). Offline, the data is split before any statistic is computed, all encoders are fitted on training rows only, and a class-balanced Random Forest is trained. Online, each transaction passes through five layers: input validation, feature construction, scoring, explanation and tier assignment. Fig.~\ref{fig_pipeline} shows the detailed working pipeline.
+The methodology of the proposed model separates offline training from online scoring and prevention (Fig.~\ref{fig_method}). Offline, the data is split before any statistic is computed, all encoders are fitted on training rows only, and a class-balanced Random Forest is trained. Online, each transaction passes through five layers: input validation, feature construction, scoring, explanation and tier assignment. Fig.~\ref{fig_pipeline} shows the detailed working pipeline.
 
 \begin{figure}[t]
 \centering
@@ -145,13 +170,13 @@ The data source is the IEEE-CIS Fraud Detection dataset released by Vesta Corpor
 
 \subsection{Data leakage and its prevention}
 
-In the public feature set, \texttt{card1\_historical\_fraud\_rate} and \texttt{email\_historical\_fraud\_rate} equalled the mean fraud label of all transactions with the same card or e-mail domain over the whole dataset, with a maximum absolute difference of $5 \times 10^{-10}$. Each value therefore contained the transaction's own label and the labels of test transactions. The card and e-mail counts, the card's average amount and the amount ratio were also computed over test rows, although they contain no labels. A model trained on these columns sees part of the answer it is asked to predict, so its test results overstate the performance it would reach on new transactions.
+In the public feature set, \texttt{card1\_historical\_fraud\_rate} and \texttt{email\_historical\_fraud\_rate} equalled the mean fraud label of all transactions with the same card or e-mail domain over the whole dataset, with a maximum absolute difference of $5 \times 10^{-10}$. Each value therefore contained the transaction's own label and the labels of test transactions. The card and e-mail counts, the card's average amount and the amount ratio were also computed over test rows, although they contain no labels. A model trained on these columns sees part of the answer it is asked to predict, so its test recall and ranking measures overstate the performance it would reach on new transactions.
 
 The proposed model prevents this leakage in three steps. First, the data is split into training and test sets before any statistic is computed, so the test set plays the role of future transactions. Second, the two fraud rates are rebuilt with smoothed target encoding\cite{micci2001},
 \begin{equation}
 r(g) = \frac{s_g + m\,\bar{y}}{n_g + m}, \label{eq_te}
 \end{equation}
-where $n_g$ and $s_g$ are the number of training transactions and frauds of group $g$ (a card or an e-mail domain), $\bar{y}$ is the training fraud rate and $m = 10$ is the smoothing weight that pulls rare groups towards $\bar{y}$. Training rows receive five-fold out-of-fold estimates, so that no row is encoded with its own label; test rows receive the statistics of the full training set, and unseen groups receive $\bar{y}$. Third, counts, average amounts, the amount ratio, category frequencies and the median values used to fill missing entries are computed from training rows only. Algorithm~\ref{alg_train} states the procedure, where $\mathcal{F}$ denotes the category frequency maps; its output is a model bundle that holds the fitted forest and every encoder needed to score a new transaction.
+where $n_g$ and $s_g$ are the number of training transactions and frauds of group $g$ (a card or an e-mail domain), $\bar{y}$ is the training fraud rate and $m = 10$ is the smoothing weight that pulls rare groups towards $\bar{y}$. Training rows receive five-fold out-of-fold estimates $r_k(g)$, computed with Eq.~(\ref{eq_te}) from the training rows outside fold $V_k$, so that no row's own label enters its group statistics $n_g$ and $s_g$; the prior $\bar{y}$ is the single training-wide fraud rate, in which each row's own label has a weight of $1/472{,}432$; test rows receive the statistics of the full training set, and unseen groups receive $\bar{y}$. Third, counts, average amounts, the amount ratio, category frequencies and the median values used to fill missing entries are computed from training rows only. Algorithm~\ref{alg_train} states the procedure, where $\mathcal{F}$ denotes the category frequency maps; its output is a model bundle that holds the fitted forest and every encoder needed to score a new transaction.
 
 \begin{algorithm}[t]
 \caption{Leakage-safe feature construction and training}\label{alg_train}
@@ -159,9 +184,9 @@ where $n_g$ and $s_g$ are the number of training transactions and frauds of grou
 \Require Labelled data $D = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}$; number of folds $K$; smoothing weight $m$
 \Ensure Model bundle $\mathcal{B}$
 \State Split $D$ into $D_{\mathrm{tr}}$ and $D_{\mathrm{te}}$, stratified by $y$
-\State $\bar{y} \gets$ mean of $y$ over $D_{\mathrm{tr}}$; partition $D_{\mathrm{tr}}$ into folds $F_1, \dots, F_K$
+\State $\bar{y} \gets$ mean of $y$ over $D_{\mathrm{tr}}$; partition $D_{\mathrm{tr}}$ into folds $V_1, \dots, V_K$
 \For{$k = 1$ to $K$}
-    \State Compute $r_k(g)$ with Eq.~(\ref{eq_te}) on $D_{\mathrm{tr}} \setminus F_k$ and assign it to the rows of $F_k$
+    \State Compute $r_k(g)$ with Eq.~(\ref{eq_te}) on $D_{\mathrm{tr}} \setminus V_k$ and assign it to the rows of $V_k$
 \EndFor
 \State Compute $r(g)$ on $D_{\mathrm{tr}}$ and assign it to the rows of $D_{\mathrm{te}}$
 \State Fit counts, averages, frequency maps $\mathcal{F}$ and medians $\boldsymbol{\mu}$ on $D_{\mathrm{tr}}$; apply them to $D_{\mathrm{tr}}$ and $D_{\mathrm{te}}$
@@ -172,7 +197,7 @@ where $n_g$ and $s_g$ are the number of training transactions and frauds of grou
 
 \subsection{Classification model}
 
-The classifier is a Random Forest\cite{breiman2001} $f$ with $T = 100$ trees $f_1, \dots, f_T$, maximum depth 15, at least 10 samples to split a node, at least 2 samples per leaf and balanced class weights. Balanced weights scale each error by the inverse class frequency, so a fraud record weighs about 27.6 times as much as a legitimate one and no synthetic records are needed. The Random Forest is chosen because it is the base paper's reference model, because it handles missing values and mixed feature scales with little tuning, and because its tree structure allows exact path-based explanation. XGBoost\cite{chen2016} with 200 trees, maximum depth 6, learning rate 0.05, row and column subsampling of 0.8 and a positive-class weight of 27.58 serves as the comparison model on the same features.
+The classifier is a Random Forest\cite{breiman2001} $f$ with $T = 100$ trees $f_1, \dots, f_T$, maximum depth 15, at least 10 samples to split a node, at least 2 samples per leaf and balanced class weights. Each tree $f_t$ returns the fraud probability $f_t(\mathbf{x})$ stored in the leaf that $\mathbf{x}$ reaches. Balanced weights scale each error by the inverse class frequency, so a fraud record weighs about 27.6 times as much as a legitimate one and no synthetic records are needed. The Random Forest is chosen because it is the base paper's reference model, because it handles missing values and mixed feature scales with little tuning, and because its tree structure allows exact path-based explanation. XGBoost\cite{chen2016} with 200 trees, maximum depth 6, learning rate 0.05, row and column subsampling of 0.8 and a positive-class weight of 27.58 serves as the comparison model on the same features.
 
 \subsection{Explanation layer}
 
@@ -180,15 +205,15 @@ For a transaction $\mathbf{x}$, each tree is followed from its root to the leaf 
 \begin{equation}
 \Delta p_{u \to v} = P(\text{fraud} \mid v) - P(\text{fraud} \mid u), \label{eq_delta}
 \end{equation}
-where $P(\text{fraud} \mid u)$ is the weighted share of fraud among the training samples in node $u$. Averaging the root values and these changes over the $T$ trees gives the forest bias $\bar{b}$ and the Saabas contribution of each feature\cite{saabas2014}:
+where $P(\text{fraud} \mid u)$ is the weighted share of fraud among the training samples in node $u$. Averaging the root values and these changes over the $T$ trees gives the forest bias $\bar{b}$, which equals 0.5 under balanced class weights, and the Saabas contribution of each feature\cite{saabas2014}:
 \begin{equation}
 \phi_j = \frac{1}{T}\sum_{t=1}^{T}\sum_{\substack{(u \to v) \in \mathrm{Path}_t(\mathbf{x})\\ \mathrm{feat}(u) = j}} \Delta p_{u \to v}, \qquad P(\text{fraud} \mid \mathbf{x}) = \bar{b} + \sum_{j=1}^{68} \phi_j. \label{eq_phi}
 \end{equation}
-The decomposition is exact, so the explanation adds up to the score that the analyst sees. Saabas attribution is chosen over TreeSHAP because it needs only one pass along each decision path, so it can explain every scored transaction within the request. Up to eight contributions with $|\phi_j| \ge 0.005$, largest first, are reported as risk-increasing ($\phi_j > 0$) or protective ($\phi_j < 0$).
+The decomposition is exact, so the explanation adds up to the score that the analyst sees. Saabas attribution is chosen over TreeSHAP because it needs only one pass along each decision path; scoring with explanation took 46.77~ms per transaction (Appendix Table~\ref{tabA_ops}). Up to eight contributions with $|\phi_j| \ge 0.005$, largest first, are reported as risk-increasing ($\phi_j > 0$) or protective ($\phi_j < 0$).
 
 \subsection{Risk tiers and prevention controls}
 
-The fraud probability $p = P(\text{fraud} \mid \mathbf{x})$ is mapped to four tiers with thresholds $\theta_1 = 0.20$, $\theta_2 = 0.50$ and $\theta_3 = 0.80$. The middle threshold is the usual 0.50 decision point, and 0.20 and 0.80 split the ranges below and above it; all three were fixed before evaluation and were not tuned on the test set. \texttt{LOW} ($p < 0.20$) is approved without friction. \texttt{MEDIUM} ($0.20 \le p < 0.50$) receives passive 3-D Secure (3DS) authentication, a cardholder alert and 24-hour monitoring. \texttt{HIGH} ($0.50 \le p < 0.80$) receives step-up multi-factor authentication (MFA) and an address verification service (AVS) check. \texttt{CRITICAL} ($p \ge 0.80$) is held automatically and referred to fraud operations. In \texttt{HIGH} and \texttt{CRITICAL}, the leading factor group of the explanation adds a targeted control, such as a card restriction when card features lead or rate limiting when counting features lead. Confirmed alerts return to the training data as feedback (Algorithm~\ref{alg_score}).
+The fraud probability $p = P(\text{fraud} \mid \mathbf{x})$ is mapped to four tiers with thresholds $\theta_1 = 0.20$, $\theta_2 = 0.50$ and $\theta_3 = 0.80$. The middle threshold is the usual 0.50 decision point, and 0.20 and 0.80 split the ranges below and above it; all three were fixed before evaluation and were not tuned on the test set. \texttt{LOW} ($p < 0.20$) is approved without friction. \texttt{MEDIUM} ($0.20 \le p < 0.50$) receives passive 3-D Secure (3DS) authentication, a cardholder alert and 24-hour monitoring. \texttt{HIGH} ($0.50 \le p < 0.80$) receives step-up multi-factor authentication (MFA) and an address verification service (AVS) check. \texttt{CRITICAL} ($p \ge 0.80$) is held automatically and referred to fraud operations. In \texttt{HIGH} and \texttt{CRITICAL}, the leading factor group of the explanation adds a targeted control, such as a card restriction when card features lead or rate limiting when counting features lead. Analyst decisions are stored so that they can be added to the training data at retraining; this feedback loop was not evaluated.
 
 \begin{algorithm}[t]
 \caption{Explainable scoring and tier assignment}\label{alg_score}
@@ -212,7 +237,7 @@ The framework runs as three independently built services (Fig.~\ref{fig_pipeline
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.80\textwidth]{fig3_detailed_methodology.png}
-\caption{Detailed methodology. Offline training produces a model bundle from train-only statistics; the online pipeline validates, encodes, scores, explains and tiers each transaction and returns analyst feedback for retraining; the delivery pipeline tests each service and publishes images only after the end-to-end quality gate passes.}\label{fig_pipeline}
+\caption{Detailed methodology. Offline training produces a model bundle from train-only statistics; the online pipeline validates, encodes, scores, explains and tiers each transaction and stores analyst decisions for retraining; the delivery pipeline tests each service and publishes images only after the end-to-end quality gate passes.}\label{fig_pipeline}
 \end{figure}
 
 Each service has its own path-filtered continuous integration pipeline: 36 PHPUnit tests and static analysis for the API, 26 Vitest tests, linting and a production build for the dashboard, and 12 pytest cases with a direct inference check for the scoring service. A fourth pipeline, the quality gate, starts the full stack with Docker Compose, runs 38 end-to-end checks and applies an Ansible playbook twice, failing if the second run reports any change; only then are the three images published to a container registry. The cloud host, an AWS EC2 \texttt{t3.micro} instance with 1~GiB of memory, pulls these images instead of building them and serves the dashboard over HTTPS; its security group admits SSH only from the administrator's address. Measured on the instance, a complete scoring request took 127.1~ms on average (95th percentile 184.2~ms), and the containers used 232.7~MiB of memory (Appendix Table~\ref{tabA_ops}). The deployed service reproduced the offline probabilities of all 240 catalog records to within four-decimal rounding.
@@ -230,7 +255,7 @@ The evaluation follows the measures of the base paper and adds the alert-based m
 \begin{equation}
 \text{F1} = \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}. \label{eq_f1}
 \end{equation}
-Precision measures how many blocked transactions were fraud, and recall measures how many frauds were blocked. ROC-AUC is the area under the receiver operating characteristic curve. Because the receiver operating characteristic can look favourable on rare classes, the area under the precision--recall curve (PR-AUC), computed as average precision, is also reported\cite{saito2015}. For a daily review budget of $k$ alerts,
+Precision is the share of blocked transactions that were fraud, and recall is the share of frauds that were blocked. ROC-AUC is the area under the receiver operating characteristic curve. Because the receiver operating characteristic can look favourable on rare classes, the area under the precision--recall curve (PR-AUC), computed as average precision, is also reported\cite{saito2015}. For a daily review budget of $k$ alerts,
 \begin{equation}
 P_k = \frac{|\{\mathbf{x}_i \in A_k : y_i = 1\}|}{k}, \qquad CP_k = \frac{|C_k^{+}|}{k}, \label{eq_pk}
 \end{equation}
@@ -240,18 +265,17 @@ where $A_k$ is the set of the $k$ highest-scored transactions and $C_k^{+}$ the 
 
 \subsection{Experimental setup}
 
-The data was split 80/20 with stratification and a fixed random seed into 472,432 training transactions (16,530 frauds) and 118,108 test transactions (4,133 frauds, 3.50\%). All results were computed on the untouched test set at its natural fraud rate, without resampling. Two executed notebooks and one script reproduce every number and figure.
+The data was split 80/20 with stratification and a fixed random seed into 472,432 training transactions (16,530 frauds) and 118,108 test transactions (4,133 frauds, 3.50\%). All results were computed on the untouched test set at its natural fraud rate, without resampling. Two executed notebooks and the scripts in the code repository reproduce every number and figure.
 
 \subsection{Comparison with related studies}
 
 Table~\ref{tab_compare} compares the results reported by related studies with the two configurations of this research that had the highest F1-score: the proposed framework and the leakage-free Random Forest with a 0.50 threshold. The base paper is marked. The comparison model, XGBoost, ranked third on F1-score and is reported in the Appendix together with the bootstrap intervals. Related studies whose summaries report none of these measures are discussed in the Related work but not listed.
 
 \begin{table}[t]
-\caption{Results reported by related studies and obtained in this research. Values of other studies are copied from the cited papers and were measured on the datasets named; only rows on IEEE-CIS share the data of this research. Dashes mark values not given in the cited study's summary results; $^{\dagger}$ marks the base paper of this research\cite{darwish2025}. For this research, precision, recall and F1-score refer to automatic blocking ($p \ge 0.50$ for the baseline, \texttt{CRITICAL} hold for the proposed framework); $N = 118{,}108$ test transactions. Acc., accuracy; Prec., precision; Rec., recall.}\label{tab_compare}
 \footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.155\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}ccccc@{}}
-\toprule%
-Study & Dataset & Method & Acc. (\%) & Prec. (\%) & Rec. (\%) & F1 (\%) & AUC \\
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}ccccc}
+\toprule
+\rowcolor{headgray}Study & Dataset & Method & Acc. (\%) & Prec. (\%) & Rec. (\%) & F1 (\%) & AUC \\
 \midrule
 Awoyemi et al.\cite{awoyemi2017} & European cards & Naive Bayes, hybrid sampling & 97.92 & -- & -- & -- & -- \\
 Van Vlasselaer et al.\cite{vanvlasselaer2015} & Online store cards & RFM and network features & -- & -- & -- & -- & $>0.98$ \\
@@ -264,8 +288,9 @@ Darwish et al.$^{\dagger}$ & IEEE-CIS & Hybrid, no augmentation & 93.6 & 87.5 & 
 \midrule
 This research & IEEE-CIS & Random Forest, threshold 0.50 & 94.93 & 38.86 & 78.22 & 51.93 & 0.9505 \\
 This research & IEEE-CIS & Random Forest, explanations and four tiers & 97.93 & 81.88 & 52.38 & 63.89 & 0.9505 \\
-\botrule
-\end{tabular*}
+\bottomrule
+\end{tabularx}
+\caption{Results reported by related studies and obtained in this research. Values of other studies are copied from the cited papers and were measured on the datasets named; only rows on IEEE-CIS share the data of this research. Dashes mark values not given in the cited study's summary results; $^{\dagger}$ marks the base paper of this research\cite{darwish2025}. For this research, precision, recall and F1-score refer to automatic blocking ($p \ge 0.50$ for the baseline, \texttt{CRITICAL} hold for the proposed framework); $N = 118{,}108$ test transactions. Acc., accuracy; Prec., precision; Rec., recall.}\label{tab_compare}
 \end{table}
 
 On IEEE-CIS, the leakage-free Random Forest exceeded the accuracy reported by the base paper (94.93\% against 93.6\%) and came close to its recall (78.22\% against 82.0\%), but its precision was far lower (38.86\% against 87.5\%). The test set kept its natural ratio of 27.6 legitimate transactions per fraud, and at that ratio a threshold of 0.50 blocked 5,086 legitimate transactions to catch 3,233 frauds. Its F1-score of 51.93\% and the 63.89\% of the proposed framework both stayed below the 84.7\% reported by the base paper. Studies on other card datasets reported higher values, but their data differ, so those values are not directly comparable.
@@ -275,21 +300,21 @@ On IEEE-CIS, the leakage-free Random Forest exceeded the accuracy reported by th
 Appendix Table~\ref{tab_tiers} shows how the test transactions fell into the tiers. \texttt{CRITICAL} held 52.4\% of all frauds in 2.24\% of the traffic, and 71.5\% of legitimate transactions passed without friction. Table~\ref{tab_policy} applies three decision policies to the same scores. A single threshold at 0.80 blocks exactly the \texttt{CRITICAL} tier, so its blocking precision (81.88\%) equals that of the tiers; the whole precision gain over the 0.50 threshold ($+43.02$ points, bootstrap 95\% interval 41.67 to 44.43) comes from the higher cut-off. What the tiers add is coverage: at the same blocking precision, 95.14\% of frauds met at least one control, against 52.38\% with the 0.80 threshold and 78.22\% with the 0.50 threshold (difference to the 0.50 threshold $+16.91$ points, interval 15.81 to 18.05). The cost was friction: 28.48\% of legitimate transactions received a check, mostly passive 3DS in \texttt{MEDIUM}. Blocking recall was 52.38\%, because the 1,068 frauds in \texttt{HIGH}, which the 0.50 threshold blocked, were sent to step-up authentication instead.
 
 \begin{table}[t]
-\caption{Three decision policies applied to the same Random Forest scores on the 118,108 test transactions. Blocking precision, recall and F1-score (\%) count an automatic block or hold as a positive prediction; a control is any check, block or hold; Legit., legitimate transactions.}\label{tab_policy}
 \footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc@{}}
-\toprule%
-Policy & Precision & Recall & F1 & Frauds with control (\%) & Legit. blocked & Legit. checked (\%) \\
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xcccccc}
+\toprule
+\rowcolor{headgray}Policy & Precision & Recall & F1 & Frauds with control (\%) & Legit. blocked & Legit. checked (\%) \\
 \midrule
 Single threshold, $p \ge 0.50$ & 38.86 & 78.22 & 51.93 & 78.22 & 5,086 & 4.46 \\
 Single threshold, $p \ge 0.80$ & 81.88 & 52.38 & 63.89 & 52.38 & 479 & 0.42 \\
 Four tiers (proposed) & 81.88 & 52.38 & 63.89 & 95.14 & 479 & 28.48 \\
-\botrule
-\end{tabular*}
+\bottomrule
+\end{tabularx}
+\caption{Three decision policies applied to the same Random Forest scores on the 118,108 test transactions. Blocking precision, recall and F1-score (\%) count an automatic block or hold as a positive prediction; a control is any check, block or hold; Legit., legitimate transactions.}\label{tab_policy}
 \end{table}
 
 
-Ranking alerts by the fraud probability gave $P_{100} = 100.0\%$, $P_{500} = 98.6\%$ and $P_{1000} = 96.5\%$, and card precision was 96.0\% at 500 cards (Fig.~\ref{fig_tiers}), so of the 500 highest-scored test transactions, 98.6\% were fraud.
+Ranking alerts by the fraud probability gave $P_{100} = 100.0\%$, $P_{500} = 98.6\%$ and $P_{1000} = 96.5\%$: of the 500 highest-scored test transactions, 98.6\% were fraud, and card precision was 96.0\% at 500 cards (Fig.~\ref{fig_tiers}).
 
 \begin{figure}[t]
 \centering
@@ -299,7 +324,7 @@ Ranking alerts by the fraud probability gave $P_{100} = 100.0\%$, $P_{500} = 98.
 
 \subsection{Risk factors and explanations}
 
-The most important feature was the card's fraud rate (Gini importance 0.1652), followed by the counting features \texttt{C13} and \texttt{C5}, the time delta \texttt{D3}, the counting features \texttt{C1} and \texttt{C14}, the time delta \texttt{D2}, \texttt{C4} and the recipient e-mail domain (Fig.~\ref{fig_factors}a). For a fraudulent test transaction of \$500.00 (Fig.~\ref{fig_factors}b), the counting features \texttt{C13} ($\phi = +0.0939$) and \texttt{C14} ($\phi = +0.0846$), the card's fraud rate ($+0.0803$) and the recipient e-mail domain ($+0.0614$) raised the score from the forest bias of 0.5000 to 94.30\%, while \texttt{C1} ($-0.0778$) pulled against them. Over 500 test transactions, the bias plus the contributions equalled the predicted probability to within $6.7 \times 10^{-16}$, which confirmed that the explanation is exact.
+The most important feature was the card's fraud rate (Gini importance 0.1652), followed by the counting features \texttt{C13} and \texttt{C5}, the time delta \texttt{D3}, the counting features \texttt{C1} and \texttt{C14}, the time delta \texttt{D2}, \texttt{C4} and the recipient e-mail domain (Fig.~\ref{fig_factors}a). For a fraudulent test transaction of \$500.00 (Fig.~\ref{fig_factors}b), the counting features \texttt{C13} ($\phi = +0.0939$) and \texttt{C14} ($\phi = +0.0846$), the card's fraud rate ($+0.0803$) and the recipient e-mail domain ($+0.0614$) raised the score from the forest bias of 0.5000 to 94.30\%, while \texttt{C1} ($-0.0778$) pulled against them. Over 500 test transactions, the bias plus the contributions equalled the predicted probability to within $6.7 \times 10^{-16}$, confirming that the explanation is exact.
 
 \begin{figure}[t]
 \centering
@@ -313,33 +338,31 @@ Retrained on the original public features with the same split (Appendix Table~\r
 
 \subsection{Answers to the research questions}
 
-\textbf{RQ1.} Partly. The leakage-free Random Forest exceeded the base paper's IEEE-CIS accuracy and came within 3.8 points of its recall, but its precision and F1-score were far lower. The base paper's values belong to its hybrid model, and the paper states that cross-validation was planned on the full dataset but gives no split, threshold or test class ratio, so the gap could not be traced, and the test set was not subsampled to close it.
+\textbf{RQ1.} Partly. The leakage-free Random Forest exceeded the base paper's IEEE-CIS accuracy and came within 3.8 points of its recall, but its precision and F1-score were far lower. The base paper's values belong to its hybrid model, and the paper states that cross-validation was planned on the full dataset but gives no split, threshold or test class ratio. With its reported precision of 87.5\% and recall of 82.0\%, an accuracy of 93.6\% is reached only when about 21.5\% of the test transactions are fraud, against 3.50\% here, so the two sets of values are not directly comparable. The test set was not subsampled to close the gap.
 
-\textbf{RQ2.} Leakage prevention changed every measure by at most 2.64 points; it lowered the inflated recall, ROC-AUC and PR-AUC, and the conclusions stayed the same.
+\textbf{RQ2.} Leakage prevention changed the threshold measures by at most 2.64 points and ROC-AUC and PR-AUC by 0.0077 and 0.0183; it lowered the inflated recall and the two AUCs, and the conclusions stayed the same.
 
-\textbf{RQ3.} Yes. At the blocking precision of a 0.80 threshold (81.88\%), the tiers sent 95.14\% of frauds to a control, against 52.38\% for that threshold, each with an explanation. Against the 0.50 threshold, they blocked 90.58\% fewer legitimate transactions. The cost was an extra check for 28.48\% of legitimate transactions, most of it passive.
+\textbf{RQ3.} Yes. At the blocking precision of a 0.80 threshold (81.88\%), the tiers sent 95.14\% of frauds to a control, against 52.38\% for that threshold, each with an explanation. Against the 0.50 threshold, they blocked 90.58\% fewer legitimate transactions. The cost was an extra check for 28.48\% of legitimate transactions, most of them passive.
 
 \section{Conclusions}\label{sec_conclusion}
 
 This research applied the base paper's reference learner, the Random Forest, to all 590,540 IEEE-CIS transactions, removed target leakage from two engineered features, and extended the model with exact Saabas explanations and four risk tiers. At the natural fraud rate, the leakage-free model reached 94.93\% accuracy and a ROC-AUC of 0.9505, but only 38.86\% precision with a single threshold. Mapping the same score to risk tiers kept the 81.88\% blocking precision of a 0.80 cut-off while sending 95.14\% of frauds to at least one control, and cut blocked legitimate transactions by 90.58\% against the 0.50 threshold. The F1-score stayed below the value reported by the base paper. The framework ran as three tested services behind an end-to-end quality gate and reproduced the offline scores on a cloud host.
 
-The research has four limitations. IEEE-CIS is a fixed historical sample, so drift and delayed labels were not modelled. The split was random, as in the base paper, and a time-ordered split would be stricter. The tier thresholds were fixed values that were not fitted to a cost matrix, and the calibration of the probabilities was not tested. Saabas attributions depend on the order of splits in deep trees, unlike exact Shapley values.
+The research has five limitations. IEEE-CIS is a fixed historical sample, so drift and delayed labels were not modelled. All results come from one random split with one seed, as in the base paper, and a time-ordered split would be stricter. The share of frauds that met a control measures coverage only; the effect of 3DS, MFA and AVS on fraud losses and on customer abandonment was not measured. The tier thresholds were fixed values that were not fitted to a cost matrix, and the calibration of the probabilities was not tested. Saabas attributions depend on the order of splits in deep trees, unlike exact Shapley values.
 
 Future work will fit the tier thresholds to an economic cost model on a validation set, evaluate the framework on a time-ordered split and on a second public dataset, compare the explanations with TreeSHAP, and measure the deployed services under concurrent load.
 
-\backmatter
 \emergencystretch=3em% lets long URLs and names break without stretching short lines
 
 \bmhead{Abbreviations}
 See Table~\ref{tab_abbr}.
 
 \begin{table}[h]
-\caption{Glossary of abbreviations.}\label{tab_abbr}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}p{0.10\textwidth}p{0.34\textwidth}p{0.10\textwidth}p{0.41\textwidth}@{}}
-\toprule%
-Term & Meaning & Term & Meaning \\
+\toprule
+\rowcolor{headgray}Term & Meaning & Term & Meaning \\
 \midrule
 3DS & 3-D Secure & LightGBM & Light gradient boosting machine \\
 ABC & Artificial Bee Colony & LIME & Local interpretable model-agnostic explanations \\
@@ -359,34 +382,20 @@ FN, FP & False negatives, false positives & TLS & Transport Layer Security \\
 GiB, MiB & Gibibyte, mebibyte & TN, TP & True negatives, true positives \\
 HTTPS & Hypertext Transfer Protocol Secure & TreeSHAP & SHAP for tree ensembles \\
 IEEE-CIS & IEEE Computational Intelligence Society & XGBoost & Extreme gradient boosting \\
-\botrule
+\bottomrule
 \end{tabular}
+\caption{Glossary of abbreviations.}\label{tab_abbr}
 \end{table}
 
 \bmhead{Data availability}
-The IEEE-CIS Fraud Detection dataset is available from Kaggle (\url{https://www.kaggle.com/competitions/ieee-fraud-detection}). The public feature set used as the starting point is \texttt{Kshitijbhatt1998/ieee-fraud-detection-pipeline-features}.
+The IEEE-CIS Fraud Detection dataset is available from Kaggle (\url{https://www.kaggle.com/competitions/ieee-fraud-detection}). The public feature set used as the starting point is \nolinkurl{Kshitijbhatt1998/ieee-fraud-detection-pipeline-features}.
 
 \bmhead{Code availability}
 All code is available at \url{https://github.com/Babar-Malik-18/ieee-cis-fraud-detection}: the two executed notebooks, the scripts for every table and figure, the three services and their tests, the pipeline definitions, the Ansible playbooks and the AWS deployment scripts.
 
-\bmhead{Acknowledgements}
-The author thanks Vesta Corporation and the IEEE Computational Intelligence Society for the dataset.
-
-\bmhead{Author contributions}
-B.M. designed the study, built the models, explanations, prevention layer and platform, and wrote the manuscript.
-
-\bmhead{Funding}
-This research received no external funding.
-
-\bmhead{AI use declaration}
-AI use is declared in the proposed model, under Use of AI tools.
-
-\bmhead{Competing interests}
-The author declares no competing interests.
-
-\setlength{\bibsep}{0.3em}% compact reference list (template default 1em)
+{\small
 % References are numbered in order of first appearance and pasted here as the Springer Nature
-% template manual requires (no .bib file is uploaded). Every DOI was checked against Crossref.
+% journal requires (no .bib file is uploaded). Every DOI was checked against Crossref.
 \begin{thebibliography}{30}
 \expandafter\ifx\csname url\endcsname\relax
   \def\url#1{\burl{#1}}\fi
@@ -394,7 +403,6 @@ The author declares no competing interests.
 \providecommand{\bibinfo}[2]{#2}
 \providecommand{\eprint}[2][]{\url{#2}}
 \providecommand{\doi}[1]{\url{https://doi.org/#1}}
-\bibcommenthead
 
 %BIB-START
 \bibitem{dastidar2024}
@@ -522,7 +530,7 @@ Psychoula, I. \emph{et~al.}
 \bibitem{razaque2022}
 Razaque, A. \emph{et~al.}
 \newblock Credit card-not-present fraud detection and prevention using big data analytics algorithms.
-\newblock \emph{Applied Sciences} \textbf{13}, 57 (2022).
+\newblock \emph{Applied Sciences} \textbf{13}, 57 (2023).
 
 \bibitem{vanini2023}
 Vanini, P., Rossi, S., Zvizdic, E. \& Domenig, T.
@@ -551,8 +559,23 @@ Saito, T. \& Rehmsmeier, M.
 %BIB-END
 
 \end{thebibliography}
+}
 
-\clearpage
+\bmhead{Acknowledgements}
+The author thanks Vesta Corporation and the IEEE Computational Intelligence Society for the dataset.
+
+\bmhead{Author contributions}
+B.M. designed the study, built the models, explanations, prevention layer and platform, and wrote the manuscript.
+
+\bmhead{Funding}
+This research received no external funding.
+
+\bmhead{Declarations}
+\bmsubhead{Competing interests}
+The author declares no competing interests.
+
+
+
 \begin{appendices}
 
 \section{Appendix}\label{sec_appendix}
@@ -560,25 +583,40 @@ Saito, T. \& Rehmsmeier, M.
 \renewcommand{\thetable}{A\arabic{table}}\setcounter{table}{0}
 \renewcommand{\thefigure}{A\arabic{figure}}\setcounter{figure}{0}
 
-This Appendix holds the results outside the two highest-F1 configurations: the XGBoost comparison model and the bootstrap intervals, the distribution of the test transactions across the tiers, the leakage audit and the operational measurements of the deployed platform.
+\setlength{\intextsep}{5pt plus 1pt minus 1pt}
+This Appendix holds the results outside the two highest-F1 configurations, with the curves in Fig.~\ref{figA_roc}.
 
-\begin{table}[h]
-\caption{Comparison model and bootstrap 95\% confidence intervals on the 118,108 test transactions (1,000 resamples with replacement, percentile intervals; paired differences computed on the same resample). The intervals reflect test-set sampling only.}\label{tabA_ci}
-\footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}p{0.55\textwidth}rr@{}}
-\toprule%
-Measure & Estimate & 95\% interval \\
+\begin{table}[H]
+\scriptsize
+\begin{tabularx}{\textwidth}{lrrrrr>{\raggedright\arraybackslash}X}
+\toprule
+\rowcolor{headgray}Tier ($p$ range) & Transactions & Traffic (\%) & Frauds & Legitimate & Fraud share (\%) & Base control \\
+\midrule
+\texttt{LOW} ($<0.20$) & 81,716 & 69.19 & 201 & 81,515 & 0.25 & Approve \\
+\texttt{MEDIUM} ($0.20$--$0.50$) & 28,073 & 23.77 & 699 & 27,374 & 2.49 & Passive 3DS, alert \\
+\texttt{HIGH} ($0.50$--$0.80$) & 5,675 & 4.80 & 1,068 & 4,607 & 18.82 & Step-up MFA, AVS \\
+\texttt{CRITICAL} ($\ge 0.80$) & 2,644 & 2.24 & 2,165 & 479 & 81.88 & Automatic hold \\
+\midrule
+Total & 118,108 & 100.00 & 4,133 & 113,975 & 3.50 & \\
+\bottomrule
+\end{tabularx}
+\caption{Distribution of the 118,108 test transactions across the four risk tiers, with the share of fraud in each tier and its base control.}\label{tab_tiers}
+\end{table}
+
+\begin{table}[H]
+\scriptsize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xrr}
+\toprule
+\rowcolor{headgray}Measure & Estimate & 95\% interval \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{XGBoost, block at $p \ge 0.50$ (third on F1-score)}} \\
 Accuracy / precision / recall (\%) & 89.96 / 23.50 / 82.87 & -- \\
 F1-score (\%) & 36.61 & 35.70 to 37.47 \\
-ROC-AUC & 0.9417 & 0.9380 to 0.9455 \\
-PR-AUC & 0.6443 & 0.6299 to 0.6591 \\
+ROC-AUC / PR-AUC & 0.9417 / 0.6443 & 0.9380 to 0.9455 / 0.6299 to 0.6591 \\
 \multicolumn{3}{@{}l}{\textit{Random Forest, block at $p \ge 0.50$}} \\
 Precision (\%) & 38.86 & 37.72 to 39.84 \\
 F1-score (\%) & 51.93 & 50.78 to 52.90 \\
-ROC-AUC & 0.9505 & 0.9472 to 0.9541 \\
-PR-AUC & 0.6989 & 0.6864 to 0.7123 \\
+ROC-AUC / PR-AUC & 0.9505 / 0.6989 & 0.9472 to 0.9541 / 0.6864 to 0.7123 \\
 \multicolumn{3}{@{}l}{\textit{Random Forest with four tiers, \texttt{CRITICAL} hold}} \\
 Precision (\%) & 81.88 & 80.33 to 83.42 \\
 F1-score (\%) & 63.89 & 62.59 to 65.23 \\
@@ -587,33 +625,17 @@ Alert precision $P_{500}$ (\%) & 98.60 & 97.40 to 99.60 \\
 \multicolumn{3}{@{}l}{\textit{Paired differences}} \\
 Random Forest $-$ XGBoost, F1-score (points) & +15.32 & +14.67 to +15.89 \\
 Random Forest $-$ XGBoost, ROC-AUC & +0.0088 & +0.0073 to +0.0103 \\
-\botrule
-\end{tabular*}
+\bottomrule
+\end{tabularx}
+\caption{Comparison model and bootstrap 95\% confidence intervals on the 118,108 test transactions (1,000 resamples with replacement, percentile intervals; paired differences computed on the same resample). The intervals reflect test-set sampling only.}\label{tabA_ci}
 \end{table}
 
-\begin{table}[h]
-\caption{Distribution of the 118,108 test transactions across the four risk tiers, with the share of fraud in each tier and its base control.}\label{tab_tiers}
-\footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrrrrrp{0.22\textwidth}@{}}
-\toprule%
-Tier ($p$ range) & Transactions & Traffic (\%) & Frauds & Legitimate & Fraud share (\%) & Base control \\
-\midrule
-\texttt{LOW} ($<0.20$) & 81,716 & 69.19 & 201 & 81,515 & 0.25 & Approve \\
-\texttt{MEDIUM} ($0.20$--$0.50$) & 28,073 & 23.77 & 699 & 27,374 & 2.49 & Passive 3DS, alert \\
-\texttt{HIGH} ($0.50$--$0.80$) & 5,675 & 4.80 & 1,068 & 4,607 & 18.82 & Step-up MFA, AVS \\
-\texttt{CRITICAL} ($\ge 0.80$) & 2,644 & 2.24 & 2,165 & 479 & 81.88 & Automatic hold \\
-\midrule
-Total & 118,108 & 100.00 & 4,133 & 113,975 & 3.50 & \\
-\botrule
-\end{tabular*}
-\end{table}
 
-\begin{table}[h]
-\caption{Leakage audit: the Random Forest with a block at $p \ge 0.50$ on the same 118,108 test transactions, trained on the original public features and on the leakage-free features.}\label{tabA_leak}
-\footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccc@{}}
-\toprule%
-Measure & Original features & Leakage-free & Change \\
+\begin{table}[H]
+\scriptsize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xccc}
+\toprule
+\rowcolor{headgray}Measure & Original features & Leakage-free & Change \\
 \midrule
 Accuracy (\%) & 94.52 & 94.93 & $+0.41$ \\
 Precision (\%) & 37.03 & 38.86 & $+1.83$ \\
@@ -621,16 +643,16 @@ Recall (\%) & 80.86 & 78.22 & $-2.64$ \\
 F1-score (\%) & 50.80 & 51.93 & $+1.13$ \\
 ROC-AUC & 0.9582 & 0.9505 & $-0.0077$ \\
 PR-AUC & 0.7172 & 0.6989 & $-0.0183$ \\
-\botrule
-\end{tabular*}
+\bottomrule
+\end{tabularx}
+\caption{Leakage audit: the Random Forest with a block at $p \ge 0.50$ on the same 118,108 test transactions, trained on the original public features and on the leakage-free features.}\label{tabA_leak}
 \end{table}
 
-\begin{table}[h]
-\caption{Operational measurements of the platform on a local Docker Engine and on an AWS EC2 \texttt{t3.micro} instance (1~GiB memory). Latency: 50 sequential scoring requests.}\label{tabA_ops}
-\footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}p{0.45\textwidth}p{0.47\textwidth}@{}}
-\toprule%
-Measure & Value \\
+\begin{table}[H]
+\scriptsize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}X}
+\toprule
+\rowcolor{headgray}Measure & Value \\
 \midrule
 Scoring with explanation and tier, in process & 46.77~ms per transaction (mean of 500) \\
 End-to-end request, local Docker Engine & mean 145.5~ms; median 142.9~ms; 95th percentile 170.8~ms \\
@@ -639,14 +661,15 @@ End-to-end request, EC2 (Sydney), client in Pakistan & mean 696.3~ms; median 690
 Memory on EC2 & 232.7~MiB for all containers; 190.6~MiB for the scoring service \\
 Automated checks & 36 PHPUnit, 26 Vitest, 12 pytest, 38 end-to-end \\
 Configuration idempotency (Ansible) & first run \texttt{changed=1} per container; second run \texttt{changed=0} \\
-\botrule
-\end{tabular*}
+\bottomrule
+\end{tabularx}
+\caption{Operational measurements of the platform on a local Docker Engine and on an AWS EC2 \texttt{t3.micro} instance (1~GiB memory). Latency: 50 sequential scoring requests.}\label{tabA_ops}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{fig4_roc_pr_curves.png}
-\caption{(a) Receiver operating characteristic curves (Random Forest AUC 0.9505, XGBoost 0.9417) and (b) precision--recall curves (PR-AUC 0.6989 and 0.6443) on the 118,108 test transactions.}\label{figA_roc}
+\includegraphics[width=0.62\textwidth]{fig4_roc_pr_curves.png}
+\caption{(a) Receiver operating characteristic and (b) precision--recall curves on the 118,108 test transactions.}\label{figA_roc}
 \end{figure}
 
 \end{appendices}
