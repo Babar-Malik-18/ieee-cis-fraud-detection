@@ -50,7 +50,7 @@ def main() -> None:
 
     ci = [(0.80, "backend-ci.yml", ["paths: backend-php/**", "composer validate · php -l · PHPStan L6", "PHPUnit 36 tests · docker build"]),
           (0.65, "frontend-ci.yml", ["paths: frontend/**", "ng lint · tsc · Vitest 26 tests", "ng build · docker build"]),
-          (0.50, "ml-service-ci.yml", ["paths: ml-service/**", "pytest 13 tests (model + API)", "docker build"])]
+          (0.50, "ml-service-ci.yml", ["paths: ml-service/**", "pytest 12 tests (model + API)", "docker build"])]
     for y, title, lines in ci:
         box(ax, 0.22, y, 0.27, 0.138, title, lines, color=C_CI, step=0.029)
         arrow(ax, 0.17, 0.76, 0.22, y + 0.069)
