@@ -175,7 +175,7 @@ The first run on fresh containers reports `changed=1` for each container, and th
 | What | Where |
 |---|---|
 | LaTeX source (Springer Nature template, Nature Portfolio style for *Scientific Reports*) | `paper/main.tex` |
-| Compiled PDF | `paper/Journal_Manuscript.pdf` |
+| Compiled PDF | `paper/232048-Babar Ali-Research Paper.pdf` |
 | Section *System Architecture, DevOps Pipeline & Reproducibility* | `paper/main.tex`, Methods, line 221 |
 | Scripts for results, figures and confidence intervals | `paper/scripts/` |
 | Measured numbers | `paper/metrics/` |
@@ -184,6 +184,6 @@ The first run on fresh containers reports `changed=1` for each container, and th
 Show it:
 
 ```powershell
-Start-Process paper\Journal_Manuscript.pdf
+Start-Process "paper\232048-Babar Ali-Research Paper.pdf"
 code paper\main.tex
 ```

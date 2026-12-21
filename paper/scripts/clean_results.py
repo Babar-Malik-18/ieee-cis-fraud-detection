@@ -215,7 +215,7 @@ a2.set(xlabel="Recall", ylabel="Precision")
 a1.set_title("(a) ROC curves", fontweight="bold")
 a2.set_title("(b) Precision-recall curves", fontweight="bold")
 for a in (a1, a2):
-    a.legend(loc="lower right" if a is a1 else "upper right", fontsize=9)
+    a.legend(loc="lower right" if a is a1 else "lower left", fontsize=9)
     a.grid(color="#e2e8f0")
     a.spines[["top", "right"]].set_visible(False)
 finish(fig, "fig4_roc_pr_curves.png")
