@@ -207,7 +207,7 @@ for p, col, lab in [(p_rf, C["rf"], "Random Forest"), (p_xgb, C["xgb"], "XGBoost
     fpr, tpr, _ = roc_curve(y_test, p)
     a1.plot(fpr, tpr, color=col, lw=2, label=f"{lab} (AUC = {roc_auc_score(y_test, p):.4f})")
     pr, rc, _ = precision_recall_curve(y_test, p)
-    a2.plot(rc, pr, color=col, lw=2, label=f"{lab} (AP = {average_precision_score(y_test, p):.4f})")
+    a2.plot(rc, pr, color=col, lw=2, label=f"{lab} (PR-AUC = {average_precision_score(y_test, p):.4f})")
 a1.plot([0, 1], [0, 1], "--", color="#94a3b8", lw=1, label="Random classifier")
 a2.axhline(y_test.mean(), ls="--", color="#94a3b8", lw=1, label=f"Fraud rate ({100 * y_test.mean():.2f}%)")
 a1.set(xlabel="False positive rate", ylabel="True positive rate")
@@ -249,6 +249,7 @@ a2.barh(top.index, top.values, color=["#dc2626" if v > 0 else "#2563eb" for v in
 for i, v in enumerate(top.values):
     a2.text(v + (0.004 if v >= 0 else -0.004), i, f"{v:+.4f}", va="center", ha="left" if v >= 0 else "right", fontsize=8.5)
 a2.axvline(0, color="#334155", lw=1)
+a2.set_xlim(min(top.values.min(), 0) - 0.035, max(top.values.max(), 0) + 0.03)
 a2.set_xlabel("Saabas contribution to P(fraud)", fontweight="bold")
 a2.set_title(f"(b) A CRITICAL test fraud: bias {ex['bias']:.3f} \u2192 P = {ex['prob']:.3f}", fontweight="bold")
 for a in (a1, a2):
@@ -262,11 +263,11 @@ fs = [100 * R["tiers"][n]["fraud"] / fraud for n in names]
 ls = [100 * R["tiers"][n]["legit"] / legit for n in names]
 x = np.arange(4)
 a1.bar(x - 0.18, fs, 0.34, color="#dc2626", label=f"Share of frauds (N={fraud:,})", zorder=3)
-a1.bar(x + 0.18, ls, 0.34, color="#2563eb", label=f"Share of authentic (N={legit:,})", zorder=3)
+a1.bar(x + 0.18, ls, 0.34, color="#2563eb", label=f"Share of legitimate (N={legit:,})", zorder=3)
 for i in range(4):
     a1.text(i - 0.18, fs[i] + 1, f"{fs[i]:.1f}%", ha="center", fontsize=9, fontweight="bold", color="#991b1b")
     a1.text(i + 0.18, ls[i] + 1, f"{ls[i]:.1f}%", ha="center", fontsize=9, fontweight="bold", color="#1e40af")
-a1.set_xticks(x, ["LOW\n(<0.20)\nPass", "MEDIUM\n(0.20-0.50)\n3DS + alert", "HIGH\n(0.50-0.80)\nMFA + AVS", "CRITICAL\n(\u22650.80)\nAuto-hold"])
+a1.set_xticks(x, ["LOW\n(<0.20)\nApprove", "MEDIUM\n(0.20-0.50)\n3DS + alert", "HIGH\n(0.50-0.80)\nMFA + AVS", "CRITICAL\n(\u22650.80)\nAuto-hold"])
 a1.set_ylim(0, 100)
 a1.set_ylabel("Class share (%)", fontweight="bold")
 a1.set_title("(a) Classes across the four tiers (N = 118,108)", fontweight="bold")
@@ -274,8 +275,8 @@ a1.legend(frameon=False)
 a2.plot(ks, [R["p_k"][k] for k in ks], "-o", color="#7c3aed", lw=2, label="Transaction alert precision $P_k$")
 a2.plot(ks, [R["cp_k"][k] for k in ks], "-s", color="#0d9488", lw=2, label="Card precision $CP_k$")
 for k in ks:
-    a2.annotate(f"{R['p_k'][k]:.1f}", (k, R["p_k"][k]), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8.5, color="#6d28d9")
-    a2.annotate(f"{R['cp_k'][k]:.1f}", (k, R["cp_k"][k]), textcoords="offset points", xytext=(0, -15), ha="center", fontsize=8.5, color="#0f766e")
+    a2.annotate(f"{R['p_k'][k]:.1f}", (k, R["p_k"][k]), textcoords="offset points", xytext=(0, 9), ha="center", fontsize=8.5, color="#6d28d9", bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.85))
+    a2.annotate(f"{R['cp_k'][k]:.1f}", (k, R["cp_k"][k]), textcoords="offset points", xytext=(-15, -14), ha="center", fontsize=8.5, color="#0f766e", bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.85))
 a2.set_xscale("log")
 a2.set_xticks(ks, [str(k) for k in ks])
 a2.set_ylim(min(R["cp_k"].values()) - 10, 105)
